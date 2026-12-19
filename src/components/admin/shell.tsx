@@ -2,14 +2,43 @@ import Link from "next/link";
 import { signOut } from "@/app/admin/actions";
 import type { Profile } from "@/lib/supabase/types";
 
+// The sidebar mirrors the public site's sections. Media is not a section —
+// it is the shared image store, reached from inside every editor — so it sits
+// below the rule with the inbox rather than among the content.
 const NAV = [
   { href: "/admin", label: "ড্যাশবোর্ড", exact: true },
   { href: "/admin/incidents", label: "ঘটনা" },
+  { href: "/admin/harmony", label: "সম্প্রীতির গল্প" },
   { href: "/admin/fact-checks", label: "ফ্যাক্ট-চেক" },
-  { href: "/admin/posts", label: "লেখা ও ভিডিও" },
-  { href: "/admin/media", label: "মিডিয়া" },
-  { href: "/admin/submissions", label: "ইনবক্স" },
+  { href: "/admin/articles", label: "আর্টিকেল" },
+  { href: "/admin/opinion", label: "মতামত" },
+  { href: "/admin/videos", label: "ভিডিও" },
 ];
+
+const TOOLS = [
+  { href: "/admin/submissions", label: "ইনবক্স" },
+  { href: "/admin/media", label: "মিডিয়া" },
+];
+
+function NavLink({
+  item,
+  current,
+}: {
+  item: { href: string; label: string; exact?: boolean };
+  current: string;
+}) {
+  const active = item.exact ? current === item.href : current.startsWith(item.href);
+  return (
+    <Link
+      href={item.href}
+      className={`shrink-0 px-3 py-2 text-[0.92rem] no-underline transition-colors ${
+        active ? "bg-sheet/15 text-sheet" : "hover:bg-sheet/10 hover:text-sheet"
+      }`}
+    >
+      {item.label}
+    </Link>
+  );
+}
 
 export function AdminShell({
   profile,
@@ -35,20 +64,15 @@ export function AdminShell({
         </div>
 
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:mt-3 lg:flex-col lg:overflow-visible">
-          {NAV.map((item) => {
-            const active = item.exact ? current === item.href : current.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`shrink-0 px-3 py-2 text-[0.92rem] no-underline transition-colors ${
-                  active ? "bg-sheet/15 text-sheet" : "hover:bg-sheet/10 hover:text-sheet"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+          {NAV.map((item) => (
+            <NavLink key={item.href} item={item} current={current} />
+          ))}
+
+          <span className="hidden lg:my-2 lg:block lg:border-t lg:border-sheet/15" aria-hidden />
+
+          {TOOLS.map((item) => (
+            <NavLink key={item.href} item={item} current={current} />
+          ))}
         </nav>
 
         <form action={signOut} className="hidden border-t border-sheet/15 px-3 py-4 lg:block">

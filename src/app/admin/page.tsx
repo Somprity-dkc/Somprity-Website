@@ -19,21 +19,30 @@ export default async function Dashboard() {
     return q;
   };
 
-  const [incidents, drafts, factChecks, posts, inbox, recentIncidents, recentPosts] = await Promise.all([
+  const typeCount = (type: string) =>
+    supabase.from("posts").select("id", { count: "exact", head: true }).eq("type", type);
+
+  const [incidents, drafts, factChecks, harmony, opinion, videos, inbox, recentIncidents, recentPosts] =
+    await Promise.all([
     count("incidents", ["status", "published"]),
     count("incidents", ["status", "draft"]),
     count("fact_checks", ["status", "published"]),
-    count("posts", ["status", "published"]),
+    count("incidents", ["kind", "harmony"]),
+    typeCount("opinion"),
+    typeCount("video"),
     count("submissions", ["handled", "false"]),
     supabase.from("incidents").select("id, title_bn, status, updated_at").order("updated_at", { ascending: false }).limit(5),
     supabase.from("posts").select("id, title_bn, status, updated_at").order("updated_at", { ascending: false }).limit(5),
   ]);
 
+  // One tile per section in the sidebar, so the dashboard and the nav agree.
   const tiles = [
     { label: "প্রকাশিত ঘটনা", value: incidents.count ?? 0, href: "/admin/incidents?status=published" },
     { label: "খসড়া ঘটনা", value: drafts.count ?? 0, href: "/admin/incidents?status=draft" },
+    { label: "সম্প্রীতির গল্প", value: harmony.count ?? 0, href: "/admin/harmony" },
     { label: "ফ্যাক্ট-চেক", value: factChecks.count ?? 0, href: "/admin/fact-checks" },
-    { label: "লেখা ও ভিডিও", value: posts.count ?? 0, href: "/admin/posts" },
+    { label: "মতামত", value: opinion.count ?? 0, href: "/admin/opinion" },
+    { label: "ভিডিও", value: videos.count ?? 0, href: "/admin/videos" },
     { label: "নতুন বার্তা", value: inbox.count ?? 0, href: "/admin/submissions" },
   ];
 
@@ -50,7 +59,7 @@ export default async function Dashboard() {
 
   return (
     <AdminShell profile={profile} current="/admin" title="ড্যাশবোর্ড">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
           <Link
             key={t.label}

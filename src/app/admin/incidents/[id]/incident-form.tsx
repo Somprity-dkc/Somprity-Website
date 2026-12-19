@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveIncident, deleteIncident, type SaveState } from "../actions";
 import { SourcesField } from "@/components/admin/sources-field";
 import { ImageField } from "@/components/admin/image-field";
@@ -19,6 +19,7 @@ import {
   boxed,
   ruled,
 } from "@/components/admin/editor";
+import { incidentSection } from "@/lib/admin/sections";
 import meta from "@/data/bd-meta.json";
 import type { IncidentWithSources } from "@/lib/supabase/types";
 
@@ -31,8 +32,15 @@ const VERIFICATION: [string, string][] = [
 
 const districts = [...meta.districts].sort((a, b) => a.bn.localeCompare(b.bn, "bn"));
 
-export function IncidentForm({ incident }: { incident: IncidentWithSources | null }) {
+export function IncidentForm({
+  incident,
+  defaultKind = "incident",
+}: {
+  incident: IncidentWithSources | null;
+  defaultKind?: "incident" | "harmony";
+}) {
   const [state, action, pending] = useActionState<SaveState, FormData>(saveIncident, {});
+  const [kind, setKind] = useState(incident?.kind ?? defaultKind);
   const i = incident;
   const sources = (i?.incident_sources ?? []).slice().sort((a, b) => a.sort - b.sort);
 
@@ -90,21 +98,29 @@ export function IncidentForm({ incident }: { incident: IncidentWithSources | nul
               </Filed>
 
               <Filed label="ধরন">
-                <select name="kind" defaultValue={i?.kind ?? "incident"} className={boxed}>
+                <select
+                  name="kind"
+                  value={kind}
+                  onChange={(e) => setKind(e.target.value as "incident" | "harmony")}
+                  className={boxed}
+                >
                   <option value="incident">ঘটনা</option>
                   <option value="harmony">সম্প্রীতির গল্প</option>
                 </select>
               </Filed>
 
-              <Filed label="যাচাইয়ের অবস্থা">
-                <select name="verification" defaultValue={i?.verification ?? "awaiting"} className={boxed}>
-                  {VERIFICATION.map(([v, label]) => (
-                    <option key={v} value={v}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Filed>
+              {/* A harmony story carries no verdict, so the picker is not shown for one. */}
+              {kind === "incident" ? (
+                <Filed label="যাচাইয়ের অবস্থা">
+                  <select name="verification" defaultValue={i?.verification ?? "awaiting"} className={boxed}>
+                    {VERIFICATION.map(([v, label]) => (
+                      <option key={v} value={v}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </Filed>
+              ) : null}
             </div>
 
             <div className="border-t border-rule pt-5">
@@ -153,7 +169,7 @@ export function IncidentForm({ incident }: { incident: IncidentWithSources | nul
             <div className="border-t border-rule pt-5">
               <PublishActions
                 pending={pending}
-                cancelHref="/admin/incidents"
+                cancelHref={incidentSection(kind)}
                 viewHref={i ? `/incidents/${i.slug}` : undefined}
                 deleteLabel={i ? "মুছে ফেললে আর ফেরানো যাবে না।" : undefined}
                 onDelete={

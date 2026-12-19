@@ -7,6 +7,7 @@ import { TAGS } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { textToBlocks } from "@/lib/admin/blocks";
 import { applyLead } from "@/lib/admin/lead";
+import { postSection } from "@/lib/admin/sections";
 import type { SaveState } from "../incidents/actions";
 
 export type { SaveState };
@@ -80,7 +81,11 @@ export async function savePost(_prev: SaveState, form: FormData): Promise<SaveSt
   revalidateTag(TAGS.posts, "max");
   revalidateTag(TAGS.incidents, "max"); // the lead cascade can move an incident's slot too
   revalidatePath("/", "layout");
-  revalidatePath("/admin/posts");
+  // Articles, opinion and video are three screens over one table: a save can
+  // move a piece between them, so refresh all three rather than guess.
+  revalidatePath("/admin/articles");
+  revalidatePath("/admin/opinion");
+  revalidatePath("/admin/videos");
   if (!id) redirect(`/admin/posts/${postId}`);
   return { ok: true };
 }
@@ -90,11 +95,13 @@ export async function deletePost(form: FormData) {
   const id = String(form.get("id") ?? "");
   if (!id) return;
   const supabase = await createClient();
+  // Read the type before the row goes, so we can return to its own section.
+  const { data: row } = await supabase.from("posts").select("type").eq("id", id).single();
   // Close the lead rotation up first; the row is about to stop existing.
   await supabase.rpc("demote_from_lead", { p_kind: "post", p_id: id });
   await supabase.from("posts").delete().eq("id", id);
   revalidateTag(TAGS.posts, "max");
   revalidateTag(TAGS.incidents, "max");
   revalidatePath("/", "layout");
-  redirect("/admin/posts");
+  redirect(postSection(row?.type));
 }

@@ -19,6 +19,7 @@ import {
   ruled,
 } from "@/components/admin/editor";
 import { blocksToText } from "@/lib/admin/blocks";
+import { postSection } from "@/lib/admin/sections";
 import type { PostRow } from "@/lib/supabase/types";
 
 const TYPES: [string, string][] = [
@@ -45,9 +46,9 @@ const PUBLIC_PATH: Record<string, string> = {
   video: "/videos",
 };
 
-export function PostForm({ post }: { post: PostRow | null }) {
+export function PostForm({ post, defaultType = "article" }: { post: PostRow | null; defaultType?: PostRow["type"] }) {
   const [state, action, pending] = useActionState<SaveState, FormData>(savePost, {});
-  const [type, setType] = useState(post?.type ?? "article");
+  const [type, setType] = useState(post?.type ?? defaultType);
   const p = post;
 
   return (
@@ -193,7 +194,7 @@ export function PostForm({ post }: { post: PostRow | null }) {
             <div className="border-t border-rule pt-5">
               <PublishActions
                 pending={pending}
-                cancelHref="/admin/posts"
+                cancelHref={postSection(type)}
                 viewHref={p ? `${PUBLIC_PATH[p.type] ?? "/articles"}/${p.slug}` : undefined}
                 deleteLabel={p ? "মুছে ফেললে আর ফেরানো যাবে না।" : undefined}
                 onDelete={

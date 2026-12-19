@@ -6,6 +6,7 @@ import { requireEditor } from "@/lib/admin/session";
 import { TAGS } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { applyLead } from "@/lib/admin/lead";
+import { incidentSection } from "@/lib/admin/sections";
 
 export type SaveState = { error?: string; ok?: boolean };
 
@@ -100,7 +101,9 @@ export async function saveIncident(_prev: SaveState, form: FormData): Promise<Sa
   revalidateTag(TAGS.incidents, "max");
   revalidateTag(TAGS.posts, "max"); // the lead cascade can move a post's slot too
   revalidatePath("/", "layout");
+  // A save can move a story between the two sections, so refresh both.
   revalidatePath("/admin/incidents");
+  revalidatePath("/admin/harmony");
   if (!id) redirect(`/admin/incidents/${incidentId}`);
   return { ok: true };
 }
@@ -110,11 +113,13 @@ export async function deleteIncident(form: FormData) {
   const id = String(form.get("id") ?? "");
   if (!id) return;
   const supabase = await createClient();
+  // Read the kind before the row goes, so we can return to its own section.
+  const { data: row } = await supabase.from("incidents").select("kind").eq("id", id).single();
   // Close the lead rotation up first; the row is about to stop existing.
   await supabase.rpc("demote_from_lead", { p_kind: "incident", p_id: id });
   await supabase.from("incidents").delete().eq("id", id);
   revalidateTag(TAGS.incidents, "max");
   revalidateTag(TAGS.posts, "max");
   revalidatePath("/", "layout");
-  redirect("/admin/incidents");
+  redirect(incidentSection(row?.kind));
 }

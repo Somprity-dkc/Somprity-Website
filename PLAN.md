@@ -349,6 +349,15 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 - `next build` clean. `/admin/login` serves the real form now that keys exist.
 - **Next:** create the first admin account and set `profiles.role = 'admin'`, then repoint the public pages at `src/lib/data`.
 
+**2026-12-19 (session 3g): admin sections mirror the public site.**
+- User, 2026-12-19: "why lekha and video together and why there is a different media part it is so confusing". Right. The nav had been built to mirror the **tables** (`posts` with a `type` column, `incidents` with a `kind` column), not the site. Nobody thinks "a post of type video"; they think "a video". Harmony stories were buried behind a dropdown on the incidents list, and মিডিয়া sat among the content as if it were a section rather than the shared image store every editor already reaches through **বাছুন**.
+- Sidebar is now six content sections — ঘটনা · সম্প্রীতির গল্প · ফ্যাক্ট-চেক · আর্টিকেল · মতামত · ভিডিও — then a rule, then ইনবক্স and মিডিয়া as tools. Dashboard tiles match it one for one. প্রবন্ধ/নির্দেশিকা/ব্লগ stay together under আর্টিকেল because all three publish to `/articles`.
+- **No schema change.** `src/components/admin/posts-screen.tsx` and `incidents-screen.tsx` hold one list body each, preset per section; the six route files are a dozen lines apiece. `src/lib/admin/sections.ts` is the single map from a row's `type`/`kind` to its section, so the sidebar, the cancel link, the save revalidation and the delete redirect cannot drift apart.
+- Editors stay shared: `/admin/posts/[id]` serves all three post sections and `/admin/incidents/[id]` both incident sections. A new one is opened as `?type=video` / `?kind=harmony`, so it starts on the right kind; the ধরন picker stays in the filing column for moving a piece between sections, and the page title and cancel link follow it live.
+- যাচাইয়ের অবস্থা is **hidden for harmony stories** — a harmony story carries no verdict, and the list drops that column too rather than printing a meaningless "যাচাই চলছে".
+- `/admin/posts` now redirects to `/admin/articles`, so old tabs and bookmarks still land somewhere.
+- Checked: every new route loads with the right `h1` and no 4xx/5xx; `next build`, `tsc --noEmit`, `eslint` clean.
+
 **2026-12-19 (session 3f): story editor restyle.**
 - The three editors were a stack of generic `Card` boxes: the headline had the same weight as the tag field, and nothing said which parts are the story and which file it. Rebuilt on the CTG Post admin's "প্রথম পাতা" idea — story on a reading measure, filing column beside it — in Somprity's own ink rather than their newsprint.
 - `src/components/admin/editor.tsx` holds the chrome: `EditorLayout` (68ch composing column + 19rem filing column, hairline-separated, sticky at `lg+`), `Headline` / `HeadlineArea` / `Standfirst` / `Body`, `Block`, `Filed`, `Line`, `Stamp`, `Alerts`, `PublishActions`, and two field styles — `ruled` (transparent on one bottom rule) and `boxed` (for the filing column, where controls sit close together).

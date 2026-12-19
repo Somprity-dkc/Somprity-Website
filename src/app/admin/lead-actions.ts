@@ -22,5 +22,7 @@ export async function promoteLead(form: FormData) {
 
   revalidateTag(kind === "incident" ? TAGS.incidents : TAGS.posts, "max");
   revalidatePath("/", "layout");
-  revalidatePath(kind === "incident" ? "/admin/incidents" : "/admin/posts");
+  for (const path of ["/admin/incidents", "/admin/harmony", "/admin/articles", "/admin/opinion", "/admin/videos"]) {
+    revalidatePath(path);
+  }
 }
