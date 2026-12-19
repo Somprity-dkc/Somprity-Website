@@ -22,26 +22,30 @@ export default async function Dashboard() {
   const typeCount = (type: string) =>
     supabase.from("posts").select("id", { count: "exact", head: true }).eq("type", type);
 
-  const [incidents, drafts, factChecks, harmony, opinion, videos, inbox, recentIncidents, recentPosts] =
+  const [incidents, drafts, factChecks, harmony, opinion, articles, videos, inbox, recentIncidents, recentPosts] =
     await Promise.all([
     count("incidents", ["status", "published"]),
     count("incidents", ["status", "draft"]),
     count("fact_checks", ["status", "published"]),
     count("incidents", ["kind", "harmony"]),
     typeCount("opinion"),
+    supabase.from("posts").select("id", { count: "exact", head: true }).in("type", ["article", "guide", "blog"]),
     typeCount("video"),
     count("submissions", ["handled", "false"]),
     supabase.from("incidents").select("id, title_bn, status, updated_at").order("updated_at", { ascending: false }).limit(5),
     supabase.from("posts").select("id, title_bn, status, updated_at").order("updated_at", { ascending: false }).limit(5),
   ]);
 
-  // One tile per section in the sidebar, so the dashboard and the nav agree.
+  // One tile per sidebar section, in the sidebar's order. The labels count
+  // items (ঘটনা), while the nav names sections (ইনসিডেন্ট ওয়াচ) — a tile reads
+  // "কতগুলো", a nav entry reads "কোথায়".
   const tiles = [
     { label: "প্রকাশিত ঘটনা", value: incidents.count ?? 0, href: "/admin/incidents?status=published" },
     { label: "খসড়া ঘটনা", value: drafts.count ?? 0, href: "/admin/incidents?status=draft" },
     { label: "সম্প্রীতির গল্প", value: harmony.count ?? 0, href: "/admin/harmony" },
     { label: "ফ্যাক্ট-চেক", value: factChecks.count ?? 0, href: "/admin/fact-checks" },
     { label: "মতামত", value: opinion.count ?? 0, href: "/admin/opinion" },
+    { label: "আর্টিকেল", value: articles.count ?? 0, href: "/admin/articles" },
     { label: "ভিডিও", value: videos.count ?? 0, href: "/admin/videos" },
     { label: "নতুন বার্তা", value: inbox.count ?? 0, href: "/admin/submissions" },
   ];

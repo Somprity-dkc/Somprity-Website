@@ -2,16 +2,23 @@ import Link from "next/link";
 import { signOut } from "@/app/admin/actions";
 import type { Profile } from "@/lib/supabase/types";
 
-// The sidebar mirrors the public site's sections. Media is not a section —
-// it is the shared image store, reached from inside every editor — so it sits
-// below the rule with the inbox rather than among the content.
+// The sidebar mirrors the public site's sections — same words, same order as
+// the header nav in src/components/site-header.tsx, so an editor is never
+// translating between what they manage and what a reader sees. Keep the two in
+// step when either changes.
+//
+// সম্প্রীতির গল্প has no public page of its own yet: harmony stories surface
+// inside Incident Watch. It sits directly under it for that reason.
+//
+// Media is not a section — it is the shared image store, reached from inside
+// every editor — so it sits below the rule with the inbox.
 const NAV = [
   { href: "/admin", label: "ড্যাশবোর্ড", exact: true },
-  { href: "/admin/incidents", label: "ঘটনা" },
+  { href: "/admin/incidents", label: "ইনসিডেন্ট ওয়াচ" },
   { href: "/admin/harmony", label: "সম্প্রীতির গল্প" },
   { href: "/admin/fact-checks", label: "ফ্যাক্ট-চেক" },
-  { href: "/admin/articles", label: "আর্টিকেল" },
   { href: "/admin/opinion", label: "মতামত" },
+  { href: "/admin/articles", label: "আর্টিকেল" },
   { href: "/admin/videos", label: "ভিডিও" },
 ];
 

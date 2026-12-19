@@ -358,6 +358,13 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 - `/admin/posts` now redirects to `/admin/articles`, so old tabs and bookmarks still land somewhere.
 - Checked: every new route loads with the right `h1` and no 4xx/5xx; `next build`, `tsc --noEmit`, `eslint` clean.
 
+**2026-12-19 (session 3h): admin nav matched to the public nav, word for word.**
+- User: "the sections and the admin doesnt align". Correct — 3g matched the *routes* but not the labels or the order. Public header said ইনসিডেন্ট ওয়াচ where the admin said ঘটনা, and মতামত/আর্টিকেল were swapped.
+- Admin sidebar is now **ইনসিডেন্ট ওয়াচ · সম্প্রীতির গল্প · ফ্যাক্ট-চেক · মতামত · আর্টিকেল · ভিডিও**, the same words in the same order as `items` in `src/components/site-header.tsx`. Both files now carry a note to keep them in step. Dashboard tiles follow the same order, and আর্টিকেল gained the tile it was missing. Tile labels still count items (ঘটনা) while nav entries name sections (ইনসিডেন্ট ওয়াচ): a tile answers "কতগুলো", a nav entry "কোথায়".
+- সম্প্রীতির গল্প **kept as an admin section** (user, 2026-12-19) even though the public site has no `/harmony` page — harmony stories surface inside Incident Watch today, and the section can grow a public page later without touching the admin. It sits directly under ইনসিডেন্ট ওয়াচ for that reason.
+- **Known gap, not closed:** four public sections still have no admin at all — ধর্ম ও তথ্য (`/faith-facts`, reads the hand-edited `src/data/scripture.ts`, and the header search posts there), রিসোর্স (`/resources`), ক্যাম্পেইন + quiz (static fixtures), and the About/Methodology/Privacy/যুক্ত হোন copy. The admin covers five of the site's nine sections.
+- **Unresolved on the public side:** `/resources` and `/articles` both render `getPosts()`, so the same writing appears under two sections. Decide whether resources is guides-only or one of the two pages goes.
+
 **2026-12-19 (session 3f): story editor restyle.**
 - The three editors were a stack of generic `Card` boxes: the headline had the same weight as the tag field, and nothing said which parts are the story and which file it. Rebuilt on the CTG Post admin's "প্রথম পাতা" idea — story on a reading measure, filing column beside it — in Somprity's own ink rather than their newsprint.
 - `src/components/admin/editor.tsx` holds the chrome: `EditorLayout` (68ch composing column + 19rem filing column, hairline-separated, sticky at `lg+`), `Headline` / `HeadlineArea` / `Standfirst` / `Body`, `Block`, `Filed`, `Line`, `Stamp`, `Alerts`, `PublishActions`, and two field styles — `ruled` (transparent on one bottom rule) and `boxed` (for the filing column, where controls sit close together).

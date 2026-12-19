@@ -11,7 +11,7 @@ export default async function IncidentsList({ searchParams }: PageProps<"/admin/
     <IncidentsScreen
       profile={profile}
       current="/admin/incidents"
-      title="ঘটনা"
+      title="ইনসিডেন্ট ওয়াচ"
       kind="incident"
       newLabel="নতুন ঘটনা"
       emptyLabel="কোনো ঘটনা নেই।"

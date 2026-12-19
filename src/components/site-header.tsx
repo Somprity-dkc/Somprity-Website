@@ -51,6 +51,8 @@ export function SiteHeader({ lang, d }: { lang: Locale; d: Dict["nav"] }) {
   // Mirrors the homepage, in the same order the sections appear. Everything but
   // Incident Watch is a section of the front page, so the nav scrolls there; the
   // deeper archives are reached from each section's own "see all" link instead.
+  // The admin sidebar mirrors this list, word for word and in this order
+  // (src/components/admin/shell.tsx). Change one, change the other.
   const items = [
     { label: d.watch, to: href(lang, "/incidents"), key: "watch", active: bare.startsWith("/incidents") },
     { label: d.factChecks, to: `${home}#fact-checks`, key: "facts", active: false },
