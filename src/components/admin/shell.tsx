@@ -14,6 +14,7 @@ import type { Profile } from "@/lib/supabase/types";
 // every editor — so it sits below the rule with the inbox.
 const NAV = [
   { href: "/admin", label: "ড্যাশবোর্ড", exact: true },
+  { href: "/admin/front", label: "প্রথম পাতা" },
   { href: "/admin/incidents", label: "ইনসিডেন্ট ওয়াচ" },
   { href: "/admin/harmony", label: "সম্প্রীতির গল্প" },
   { href: "/admin/fact-checks", label: "ফ্যাক্ট-চেক" },

@@ -119,79 +119,105 @@ function IncidentWatch({ lang, d, incidents }: { lang: Locale; d: Dict; incident
  * Front page: one admin-featured lead, three featured stories under it,
  * Incident Watch map in the right rail. Stacks to one column on phones.
  */
+/** The kicker line: a verdict or verification state where there is one, else the kind. */
+function kickerOf(l: Lead, d: Dict, lang: Locale): string {
+  if (l.kind === "incident" && l.verification) return d.map.status[l.verification];
+  const own = lang === "bn" ? l.kicker_bn : l.kicker_en;
+  return own || (l.verification ? d.map.status[l.verification] : "");
+}
+
+/** District and month for anything dated to a place, reading time for a post. */
+function metaOf(l: Lead, d: Dict, lang: Locale): string {
+  if (l.district && l.month) return `${districtName(l.district, lang)} · ${monthLabel(l.month, lang)}`;
+  if (l.month) return monthLabel(l.month, lang);
+  return `${numberFmt(lang).format(l.minutes ?? 4)} ${d.front.minutes}`;
+}
+
+/** A fixture row standing in for an empty slot. */
+function toLead(src: Incident | HarmonyStory | Post, slot: number): Lead {
+  const placed = "district" in src ? src : null;
+  const post = "minutes" in src ? src : null;
+  const harmony = "kind_bn" in src ? src : null;
+  return {
+    kind: post ? "post" : "incident",
+    slot,
+    slug: src.slug,
+    path: post ? `/articles/${src.slug}` : `/incidents/${src.slug}`,
+    title_bn: src.title_bn,
+    title_en: src.title_en,
+    summary_bn: "summary_bn" in src ? src.summary_bn : "",
+    summary_en: "summary_en" in src ? src.summary_en : "",
+    cover: null,
+    verification: "verification" in src ? src.verification : undefined,
+    kicker_bn: harmony?.kind_bn ?? post?.kind_bn ?? "",
+    kicker_en: harmony?.kind_en ?? post?.kind_en ?? "",
+    district: placed?.district,
+    month: placed?.month,
+    minutes: post?.minutes,
+    isSample: "isSample" in src ? Boolean(src.isSample) : false,
+  };
+}
+
+/** The campaigns card the template used to pin. Now only a fallback. */
+function campaignLead(lang: Locale, d: Dict, slot: number): Lead {
+  return {
+    kind: "post",
+    slot,
+    slug: "campaigns",
+    path: "/campaigns",
+    title_bn: d.campaign.title,
+    title_en: d.campaign.title,
+    summary_bn: "",
+    summary_en: "",
+    cover: "/art/reel-youth.webp",
+    kicker_bn: d.nav.campaigns,
+    kicker_en: d.nav.campaigns,
+    isSample: false,
+  };
+}
+
 export function FrontGrid({
   lang,
   d,
   incidents,
   stories,
   posts,
-  lead: pinned,
+  front = [],
 }: {
   lang: Locale;
   d: Dict;
   incidents: Incident[];
   stories: HarmonyStory[];
   posts: Post[];
-  /** Slot 1, set in the admin. Null until an editor pins something. */
-  lead?: Lead | null;
+  /** The four slots, in order, as set in the admin. Short or empty is fine. */
+  front?: Lead[];
 }) {
-  // Nothing pinned yet: fall back to the newest incident, so the page is never
-  // blank while the editors are still learning the control.
-  const fallback = incidents[0];
-  const lead: Lead = pinned ?? {
-    kind: "incident",
-    slug: fallback.slug,
-    path: `/incidents/${fallback.slug}`,
-    title_bn: fallback.title_bn,
-    title_en: fallback.title_en,
-    summary_bn: fallback.summary_bn,
-    summary_en: fallback.summary_en,
-    cover: null,
-    verification: fallback.verification,
-    district: fallback.district,
-    month: fallback.month,
-    isSample: fallback.isSample ?? false,
-  };
-  const leadHref = href(lang, lead.path);
-  const leadKicker =
-    lead.kind === "incident" && lead.verification
-      ? d.map.status[lead.verification]
-      : lang === "bn"
-        ? (lead.kind_bn ?? "")
-        : (lead.kind_en ?? "");
-  const leadMeta =
-    lead.kind === "incident" && lead.district && lead.month
-      ? `${districtName(lead.district, lang)} · ${monthLabel(lead.month, lang)}`
-      : `${numberFmt(lang).format(lead.minutes ?? 4)} ${d.front.minutes}`;
-  const story = stories[0];
-  const post = posts[0];
-
-  const three: Story[] = [
-    {
-      key: "campaign",
-      to: href(lang, "/campaigns"),
-      art: "/art/reel-youth.webp",
-      kicker: d.nav.campaigns,
-      title: d.campaign.title,
-      meta: d.front.campaignMeta,
-    },
-    {
-      key: post.slug,
-      to: href(lang, `/articles/${post.slug}`),
-      art: "/art/resources-reading.webp",
-      kicker: t(post, "kind", lang),
-      title: t(post, "title", lang),
-      meta: `${numberFmt(lang).format(post.minutes)} ${d.front.minutes}`,
-    },
-    {
-      key: story.slug,
-      to: href(lang, `/incidents/${story.slug}`),
-      art: "/art/reel-neighbours.webp",
-      kicker: t(story, "kind", lang),
-      title: t(story, "title", lang),
-      meta: `${districtName(story.district, lang)} · ${monthLabel(story.month, lang)}`,
-    },
+  // Until editors have filled the page, each empty slot falls back to what the
+  // template used to hard-code, so the front page is never blank or short.
+  const fallbacks: Lead[] = [
+    toLead(incidents[0], 1),
+    toLead(stories[0], 2),
+    toLead(posts[0], 3),
+    campaignLead(lang, d, 4),
   ];
+  const slots: Lead[] = [1, 2, 3, 4].map(
+    (n) => front.find((f) => f.slot === n) ?? fallbacks[n - 1],
+  );
+  const [lead, ...cards] = slots;
+
+  const leadHref = href(lang, lead.path);
+  const leadKicker = kickerOf(lead, d, lang);
+  const leadMeta = metaOf(lead, d, lang);
+
+  const three: Story[] = cards.map((c) => ({
+    key: `${c.kind}-${c.slug}`,
+    to: href(lang, c.path),
+    art: c.cover || "/art/resources-reading.webp",
+    kicker: kickerOf(c, d, lang),
+    status: c.verification,
+    title: t(c, "title", lang),
+    meta: metaOf(c, d, lang),
+  }));
 
   return (
     <section aria-label={d.front.sectionLabel} className="pt-4 pb-6 lg:pt-5 lg:pb-7">

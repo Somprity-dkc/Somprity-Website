@@ -7,7 +7,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type LeadKind = "incident" | "post";
+export type LeadKind = "incident" | "post" | "fact_check";
 
 /** What the editor form posts back, and what the row currently holds. */
 export type LeadState = { is_lead: boolean; lead_order: number | null };

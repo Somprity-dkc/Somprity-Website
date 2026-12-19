@@ -9,6 +9,7 @@
 // Bangla is never uppercased or letter-spaced here. Labels carry weight and
 // size instead, because tracking breaks conjuncts and matras.
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** Transparent field on a single bottom rule, so a form reads as ruled paper. */
@@ -194,9 +195,9 @@ export function PublishActions({
         </button>
 
         <div className="flex items-center justify-between text-[0.88rem]">
-          <a href={cancelHref} className="text-navy-soft no-underline hover:text-navy">
+          <Link href={cancelHref} className="text-navy-soft no-underline hover:text-navy">
             বাতিল
-          </a>
+          </Link>
           {viewHref ? (
             <a
               href={viewHref}

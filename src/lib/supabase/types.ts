@@ -80,6 +80,9 @@ export type FactCheckRow = {
   cover_image: string | null;
   status: Status;
   published_at: string | null;
+  /** Front-page slot: 1-4 when pinned, null when only a candidate. */
+  is_lead: boolean;
+  lead_order: number | null;
   created_at: string;
   updated_at: string;
 };

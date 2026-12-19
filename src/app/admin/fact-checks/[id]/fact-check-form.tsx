@@ -5,6 +5,7 @@ import { saveFactCheck, deleteFactCheck, type SaveState } from "../actions";
 import { SourcesField } from "@/components/admin/sources-field";
 import { PerspectivesField } from "@/components/admin/perspectives-field";
 import { ImageField } from "@/components/admin/image-field";
+import { LeadField } from "@/components/admin/lead-field";
 import {
   Alerts,
   Block,
@@ -143,6 +144,10 @@ export function FactCheckForm({ factCheck }: { factCheck: FactCheckWithSources |
               <Filed label="কভার ছবি">
                 <ImageField name="cover_image" defaultValue={f?.cover_image} />
               </Filed>
+            </div>
+
+            <div className="border-t border-rule pt-5">
+              <LeadField kind="fact_check" isLead={f?.is_lead ?? false} order={f?.lead_order ?? null} />
             </div>
 
             <div className="border-t border-rule pt-5">

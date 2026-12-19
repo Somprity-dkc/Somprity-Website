@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireEditor } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/shell";
-import { EmptyRow, StatusPill, Table } from "@/components/admin/ui";
+import { EmptyRow, LeadBadge, StatusPill, Table } from "@/components/admin/ui";
 import type { FactCheckRow } from "@/lib/supabase/types";
 
 export const VERDICT: Record<string, string> = {
@@ -24,7 +24,7 @@ export default async function FactChecksList({ searchParams }: PageProps<"/admin
   const supabase = await createClient();
   let query = supabase
     .from("fact_checks")
-    .select("id, slug, claim_bn, verdict, platform, occurred_on, status")
+    .select("id, slug, claim_bn, verdict, platform, occurred_on, status, is_lead, lead_order")
     .order("occurred_on", { ascending: false, nullsFirst: false })
     .limit(200);
   if (status) query = query.eq("status", status);
@@ -32,7 +32,7 @@ export default async function FactChecksList({ searchParams }: PageProps<"/admin
   const { data, error } = await query;
   const rows = (data ?? []) as Pick<
     FactCheckRow,
-    "id" | "slug" | "claim_bn" | "verdict" | "platform" | "occurred_on" | "status"
+    "id" | "slug" | "claim_bn" | "verdict" | "platform" | "occurred_on" | "status" | "is_lead" | "lead_order"
   >[];
 
   return (
@@ -74,6 +74,7 @@ export default async function FactChecksList({ searchParams }: PageProps<"/admin
                 <Link href={`/admin/fact-checks/${r.id}`} className="font-medium no-underline hover:text-teal-deep">
                   {r.claim_bn}
                 </Link>
+                {r.lead_order ? <LeadBadge order={r.lead_order} /> : null}
               </td>
               <td className="px-4 py-3 text-navy-soft">{VERDICT[r.verdict]}</td>
               <td className="px-4 py-3 text-navy-soft">{r.platform ?? "—"}</td>

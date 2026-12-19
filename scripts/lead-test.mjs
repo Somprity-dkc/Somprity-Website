@@ -1,5 +1,5 @@
-// Asserts the front-page lead cascade: slots 1-3 are shared by incidents and
-// posts, anon cannot touch them, and the constraints hold.
+// Asserts the front-page slot rules: four slots shared by incidents, posts and
+// fact-checks, anon locked out, and arrange_lead writing a whole page at once.
 //
 // Writes to whatever database .env.local points at, and puts the slots back as
 // it found them. Run:
@@ -20,80 +20,106 @@ const check = (name, ok, extra = "") => {
   if (!ok) fails++;
 };
 
-const slots = async (c) => {
-  const [i, p] = await Promise.all([
-    c.from("incidents").select("slug,lead_order,is_lead").not("lead_order", "is", null),
-    c.from("posts").select("slug,lead_order,is_lead").not("lead_order", "is", null),
-  ]);
-  return [...(i.data ?? []).map((r) => ({ ...r, kind: "incident" })), ...(p.data ?? []).map((r) => ({ ...r, kind: "post" }))]
-    .sort((a, b) => a.lead_order - b.lead_order);
-};
+const TABLE = { incident: "incidents", post: "posts", fact_check: "fact_checks" };
+
+async function slots(c) {
+  const out = [];
+  for (const [kind, table] of Object.entries(TABLE)) {
+    const { data } = await c.from(table).select("id,slug,lead_order").not("lead_order", "is", null);
+    for (const r of data ?? []) out.push({ kind, ...r });
+  }
+  return out.sort((a, b) => a.lead_order - b.lead_order);
+}
 const show = (s) => s.map((r) => `${r.lead_order}:${r.kind}/${r.slug}`).join("  ");
 
-// anon cannot promote
+const clearAll = async () => {
+  for (const r of await slots(ed)) await ed.rpc("demote_from_lead", { p_kind: r.kind, p_id: r.id });
+  for (const t of Object.values(TABLE)) await ed.from(t).update({ is_lead: false }).eq("is_lead", true);
+};
+
+// anon
+for (const fn of ["promote_to_lead", "demote_from_lead"]) {
+  const { error } = await pub.rpc(fn, { p_kind: "incident", p_id: "00000000-0000-0000-0000-000000000000" });
+  check(`anon cannot ${fn}`, Boolean(error), error?.message?.slice(0, 48));
+}
 {
-  const { error } = await pub.rpc("promote_to_lead", { p_kind: "incident", p_id: "00000000-0000-0000-0000-000000000000" });
-  check("anon cannot promote", Boolean(error), error?.message?.slice(0, 60));
+  const { error } = await pub.rpc("arrange_lead", { p_items: [] });
+  check("anon cannot arrange_lead", Boolean(error), error?.message?.slice(0, 48));
 }
 
 const { error: signInError } = await ed.auth.signInWithPassword({ email: "rohankazi728@gmail.com", password: pass });
 if (signInError) { console.error("sign-in failed:", signInError.message); process.exit(1); }
 
-const { data: inc } = await ed.from("incidents").select("id,slug").eq("status", "published").limit(3);
-const { data: pos } = await ed.from("posts").select("id,slug").eq("status", "published").limit(2);
-if (!inc?.length || !pos?.length) { console.error("need published incidents and posts"); process.exit(1); }
+const pick = async (table, n) =>
+  (await ed.from(table).select("id,slug").eq("status", "published").limit(n)).data ?? [];
+const inc = await pick("incidents", 2);
+const pos = await pick("posts", 2);
+const fcs = await pick("fact_checks", 2);
+if (inc.length < 2 || pos.length < 2 || fcs.length < 2) { console.error("need two published rows per table"); process.exit(1); }
 
-// start clean
-for (const r of await slots(ed)) await ed.rpc("demote_from_lead", { p_kind: r.kind, p_id: (r.kind === "incident" ? inc : pos).find((x) => x.slug === r.slug)?.id ?? null });
-await ed.from("incidents").update({ is_lead: false, lead_order: null }).not("lead_order", "is", null);
-await ed.from("posts").update({ is_lead: false, lead_order: null }).not("lead_order", "is", null);
+await clearAll();
 check("start clean", (await slots(ed)).length === 0);
 
-// promote three, newest first each time
-await ed.rpc("promote_to_lead", { p_kind: "incident", p_id: inc[0].id });
-await ed.rpc("promote_to_lead", { p_kind: "post", p_id: pos[0].id });
-await ed.rpc("promote_to_lead", { p_kind: "incident", p_id: inc[1].id });
+// arrange_lead writes a whole front page, mixing all three tables
+const page = [
+  { kind: "incident", id: inc[0].id },
+  { kind: "fact_check", id: fcs[0].id },
+  { kind: "post", id: pos[0].id },
+  { kind: "incident", id: inc[1].id },
+];
+{
+  const { error } = await ed.rpc("arrange_lead", { p_items: page });
+  check("arrange_lead accepts four mixed rows", !error, error?.message?.slice(0, 70));
+}
 let s = await slots(ed);
-check("three slots filled", s.length === 3, show(s));
-check("slots are 1,2,3", s.map((r) => r.lead_order).join(",") === "1,2,3", show(s));
-check("newest promoted is slot 1", s[0].slug === inc[1].slug, show(s));
-check("cross-table cascade kept the post at 2", s[1].kind === "post" && s[1].slug === pos[0].slug, show(s));
-check("first promoted fell to 3", s[2].slug === inc[0].slug, show(s));
+check("four slots, numbered 1-4", s.map((r) => r.lead_order).join(",") === "1,2,3,4", show(s));
+check("order matches what was sent", s.map((r) => r.kind).join(",") === "incident,fact_check,post,incident", show(s));
 
-// a fourth promotion drops the oldest out
-await ed.rpc("promote_to_lead", { p_kind: "post", p_id: pos[1].id });
-s = await slots(ed);
-check("still only three slots", s.length === 3, show(s));
-check("oldest lost its slot", !s.some((r) => r.slug === inc[0].slug), show(s));
-const { data: dropped } = await ed.from("incidents").select("is_lead,lead_order").eq("id", inc[0].id).single();
-check("dropped row stays flagged, unpinned", dropped.is_lead === true && dropped.lead_order === null, JSON.stringify(dropped));
-
-// demote the middle, gap closes
-await ed.rpc("demote_from_lead", { p_kind: s[1].kind, p_id: (s[1].kind === "incident" ? inc : pos).find((x) => x.slug === s[1].slug).id });
-s = await slots(ed);
-check("demote closes the gap", s.map((r) => r.lead_order).join(",") === "1,2", show(s));
-
-// anon sees the lead
-const anonSlots = await slots(pub);
-check("anon can read lead slots", anonSlots.length === 2, show(anonSlots));
-
-// constraint: lead_order without the flag is refused
+// reordering is one call and never leaves two rows in a slot
 {
-  const { error } = await ed.from("incidents").update({ is_lead: false, lead_order: 2 }).eq("id", inc[2].id);
-  check("lead_order without is_lead refused", Boolean(error), error?.message?.slice(0, 70));
-}
-{
-  const { error } = await ed.from("incidents").update({ is_lead: true, lead_order: 9 }).eq("id", inc[2].id);
-  check("lead_order out of range refused", Boolean(error), error?.message?.slice(0, 70));
+  const flipped = [...page].reverse();
+  await ed.rpc("arrange_lead", { p_items: flipped });
+  s = await slots(ed);
+  check("reorder puts them back in the new order", s.map((r) => r.id).join(",") === flipped.map((r) => r.id).join(","), show(s));
 }
 
-// leave the DB as we found it
-for (const r of await slots(ed)) {
-  const id = (r.kind === "incident" ? inc : pos).find((x) => x.slug === r.slug).id;
-  await ed.rpc("demote_from_lead", { p_kind: r.kind, p_id: id });
+// refusals
+for (const [name, items] of [
+  ["five slots", [...page, { kind: "post", id: pos[1].id }]],
+  ["unknown kind", [{ kind: "campaign", id: inc[0].id }]],
+  ["the same row twice", [{ kind: "incident", id: inc[0].id }, { kind: "incident", id: inc[0].id }]],
+]) {
+  const { error } = await ed.rpc("arrange_lead", { p_items: items });
+  check(`arrange_lead refuses ${name}`, Boolean(error), error?.message?.slice(0, 60));
 }
-await ed.from("incidents").update({ is_lead: false }).eq("is_lead", true);
-await ed.from("posts").update({ is_lead: false }).eq("is_lead", true);
+
+// promote still cascades, now over four
+await ed.rpc("arrange_lead", { p_items: page });
+await ed.rpc("promote_to_lead", { p_kind: "fact_check", p_id: fcs[1].id });
+s = await slots(ed);
+check("promote takes slot 1", s[0].kind === "fact_check" && s[0].id === fcs[1].id, show(s));
+check("still four slots", s.length === 4 && s.map((r) => r.lead_order).join(",") === "1,2,3,4", show(s));
+check("the old slot 4 dropped out", !s.some((r) => r.id === inc[1].id), show(s));
+
+// demote closes the gap
+await ed.rpc("demote_from_lead", { p_kind: s[1].kind, p_id: s[1].id });
+s = await slots(ed);
+check("demote closes the gap", s.map((r) => r.lead_order).join(",") === "1,2,3", show(s));
+
+// anon reads what is published
+check("anon can read the slots", (await slots(pub)).length === 3);
+
+// constraints
+{
+  const { error } = await ed.from("fact_checks").update({ is_lead: true, lead_order: 9 }).eq("id", fcs[0].id);
+  check("slot out of range refused", Boolean(error), error?.message?.slice(0, 58));
+}
+{
+  const { error } = await ed.from("fact_checks").update({ is_lead: false, lead_order: 2 }).eq("id", fcs[0].id);
+  check("slot without the flag refused", Boolean(error), error?.message?.slice(0, 58));
+}
+
+await clearAll();
 check("cleaned up", (await slots(ed)).length === 0);
 
 console.log(fails ? `\n${fails} FAILED` : "\nall pass");

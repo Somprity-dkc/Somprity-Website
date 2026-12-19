@@ -127,15 +127,25 @@ export async function getDebunks(): Promise<Debunk[]> {
   }));
 }
 
-// ---------------------------------------------------------------- lead
+const POST_KIND: Record<string, [string, string]> = {
+  guide: ["নির্দেশিকা", "Guide"],
+  article: ["প্রবন্ধ", "Article"],
+  blog: ["ব্লগ", "Blog"],
+  opinion: ["মতামত", "Opinion"],
+  video: ["ভিডিও", "Video"],
+};
+
+// ---------------------------------------------------------------- front
 
 /**
- * The story pinned to the top of the home page. Either kind can hold the slot,
- * so this is a flat shape the front grid can render without caring which table
- * it came from. `path` is language-agnostic; the caller prefixes the locale.
+ * One story on the front page. Incidents, harmony stories, posts and
+ * fact-checks can all hold a slot, so this is a flat shape the grid renders
+ * without caring which table it came from. `path` is language-agnostic; the
+ * caller prefixes the locale.
  */
 export type Lead = {
-  kind: "incident" | "post";
+  kind: "incident" | "post" | "fact_check";
+  slot: number;
   slug: string;
   path: string;
   title_bn: string;
@@ -143,14 +153,14 @@ export type Lead = {
   summary_bn: string;
   summary_en: string;
   cover: string | null;
-  /** Incidents only — drives the status dot and its label. */
+  /** The kicker line: a verification state where there is one, else a label. */
   verification?: Verification;
+  kicker_bn: string;
+  kicker_en: string;
   /** Incidents only. */
   district?: string;
   month?: string;
   /** Posts only. */
-  kind_bn?: string;
-  kind_en?: string;
   minutes?: number;
   isSample: boolean;
 };
@@ -158,81 +168,113 @@ export type Lead = {
 const postPath = (type: PostRow["type"]) =>
   type === "opinion" ? "/opinion" : type === "video" ? "/videos" : "/articles";
 
+const VERDICT_BN: Record<string, [string, string]> = {
+  true: ["সত্য", "True"],
+  false: ["ভুয়া", "False"],
+  misleading: ["বিভ্রান্তিকর", "Misleading"],
+  context: ["প্রেক্ষাপট দরকার", "Needs context"],
+  unverified: ["অযাচাইকৃত", "Unverified"],
+};
+
+/** Fact-check verdicts reuse the map's four inks, so a reader sees one language of colour. */
+const VERDICT_AS_VERIFICATION: Record<string, Verification> = {
+  true: "verified",
+  false: "false",
+  misleading: "misleading",
+  context: "awaiting",
+  unverified: "awaiting",
+};
+
 /**
- * Slot 1 across both tables, or null when nothing is pinned — in which case the
- * front grid keeps its own fallback and the page still renders.
+ * The four front-page slots in order, among published rows only — a draft may
+ * hold a slot while an editor lines tomorrow's page up, and the grid simply
+ * does not see it. Fewer than four is normal; the grid fills the rest itself.
  */
-export async function getLead(): Promise<Lead | null> {
+export async function getFront(): Promise<Lead[]> {
   "use cache";
   cacheTag(TAGS.incidents);
   cacheTag(TAGS.posts);
+  cacheTag(TAGS.factChecks);
   cacheLife("hours");
-  if (!hasSupabase) return null;
+  if (!hasSupabase) return [];
 
   const client = db();
-  const [incidents, posts] = await Promise.all([
-    client
-      .from("incidents")
-      .select("*")
-      .eq("status", "published")
-      .not("lead_order", "is", null)
-      .order("lead_order")
-      .limit(1),
-    client
-      .from("posts")
-      .select("*")
-      .eq("status", "published")
-      .not("lead_order", "is", null)
-      .order("lead_order")
-      .limit(1),
+  const pinned = (table: string) =>
+    client.from(table).select("*").eq("status", "published").not("lead_order", "is", null).order("lead_order");
+
+  const [incidents, posts, factChecks] = await Promise.all([
+    pinned("incidents"),
+    pinned("posts"),
+    pinned("fact_checks"),
   ]);
 
-  const incident = (incidents.data ?? [])[0] as (IncidentRow & { lead_order: number }) | undefined;
-  const post = (posts.data ?? [])[0] as (PostRow & { lead_order: number }) | undefined;
+  const out: Lead[] = [];
 
-  // Both tables share one sequence, so the lower slot number wins outright.
-  const pickPost = post && (!incident || post.lead_order < incident.lead_order);
-
-  if (pickPost && post) {
-    return {
-      kind: "post",
-      slug: post.slug,
-      path: `${postPath(post.type)}/${post.slug}`,
-      title_bn: post.title_bn,
-      title_en: post.title_en,
-      summary_bn: post.excerpt_bn,
-      summary_en: post.excerpt_en,
-      cover: post.cover_image,
-      kind_bn: POST_KIND[post.type]?.[0] ?? "প্রবন্ধ",
-      kind_en: POST_KIND[post.type]?.[1] ?? "Article",
-      minutes: post.read_minutes ?? 4,
-      isSample: false,
-    };
+  for (const r of (incidents.data ?? []) as (IncidentRow & { lead_order: number })[]) {
+    const harmony = r.kind === "harmony";
+    out.push({
+      kind: "incident",
+      slot: r.lead_order,
+      slug: r.slug,
+      path: `/incidents/${r.slug}`,
+      title_bn: r.title_bn,
+      title_en: r.title_en,
+      summary_bn: r.summary_bn,
+      summary_en: r.summary_en,
+      cover: r.cover_image,
+      verification: harmony ? undefined : r.verification,
+      kicker_bn: harmony ? "সম্প্রীতি" : "",
+      kicker_en: harmony ? "Harmony" : "",
+      district: r.district_code ?? "dhaka",
+      month: month(r.occurred_on),
+      isSample: r.is_sample,
+    });
   }
-  if (!incident) return null;
-  return {
-    kind: "incident",
-    slug: incident.slug,
-    path: `/incidents/${incident.slug}`,
-    title_bn: incident.title_bn,
-    title_en: incident.title_en,
-    summary_bn: incident.summary_bn,
-    summary_en: incident.summary_en,
-    cover: incident.cover_image,
-    verification: incident.verification,
-    district: incident.district_code ?? "dhaka",
-    month: month(incident.occurred_on),
-    isSample: incident.is_sample,
-  };
+
+  for (const r of (posts.data ?? []) as (PostRow & { lead_order: number })[]) {
+    out.push({
+      kind: "post",
+      slot: r.lead_order,
+      slug: r.slug,
+      path: `${postPath(r.type)}/${r.slug}`,
+      title_bn: r.title_bn,
+      title_en: r.title_en,
+      summary_bn: r.excerpt_bn,
+      summary_en: r.excerpt_en,
+      cover: r.cover_image,
+      kicker_bn: POST_KIND[r.type]?.[0] ?? "প্রবন্ধ",
+      kicker_en: POST_KIND[r.type]?.[1] ?? "Article",
+      minutes: r.read_minutes ?? 4,
+      isSample: false,
+    });
+  }
+
+  for (const r of (factChecks.data ?? []) as (FactCheckRow & { lead_order: number })[]) {
+    out.push({
+      kind: "fact_check",
+      slot: r.lead_order,
+      slug: r.slug,
+      // A fact-check leads with the claim; the finding is its summary.
+      path: `/fact-checks/${r.slug}`,
+      title_bn: r.claim_bn,
+      title_en: r.claim_en,
+      summary_bn: r.finding_bn,
+      summary_en: r.finding_en,
+      cover: r.cover_image,
+      verification: VERDICT_AS_VERIFICATION[r.verdict] ?? "awaiting",
+      kicker_bn: VERDICT_BN[r.verdict]?.[0] ?? "ফ্যাক্ট-চেক",
+      kicker_en: VERDICT_BN[r.verdict]?.[1] ?? "Fact-check",
+      month: month(r.occurred_on),
+      isSample: false,
+    });
+  }
+
+  // The slot numbers are unique by convention across three tables, not by a
+  // constraint, so sort rather than trust the order the queries came back in.
+  return out.sort((a, b) => a.slot - b.slot).slice(0, 4);
 }
 
 // ---------------------------------------------------------------- posts
-
-const POST_KIND: Record<string, [string, string]> = {
-  guide: ["নির্দেশিকা", "Guide"],
-  article: ["প্রবন্ধ", "Article"],
-  blog: ["ব্লগ", "Blog"],
-};
 
 export async function getPosts(): Promise<Post[]> {
   "use cache";

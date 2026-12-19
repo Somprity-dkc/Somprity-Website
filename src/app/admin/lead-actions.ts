@@ -15,14 +15,24 @@ export async function promoteLead(form: FormData) {
   await requireEditor();
   const kind = String(form.get("lead_kind") ?? "");
   const id = String(form.get("id") ?? "");
-  if (!id || (kind !== "incident" && kind !== "post")) return;
+  if (!id || !["incident", "post", "fact_check"].includes(kind)) return;
 
   const supabase = await createClient();
   await supabase.rpc("promote_to_lead", { p_kind: kind, p_id: id });
 
-  revalidateTag(kind === "incident" ? TAGS.incidents : TAGS.posts, "max");
+  revalidateTag(TAGS.incidents, "max");
+  revalidateTag(TAGS.posts, "max");
+  revalidateTag(TAGS.factChecks, "max");
   revalidatePath("/", "layout");
-  for (const path of ["/admin/incidents", "/admin/harmony", "/admin/articles", "/admin/opinion", "/admin/videos"]) {
+  for (const path of [
+    "/admin/front",
+    "/admin/incidents",
+    "/admin/harmony",
+    "/admin/fact-checks",
+    "/admin/articles",
+    "/admin/opinion",
+    "/admin/videos",
+  ]) {
     revalidatePath(path);
   }
 }

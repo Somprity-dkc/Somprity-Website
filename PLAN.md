@@ -282,6 +282,7 @@ Skip v1: comments, revision history, audit log, analytics, scheduled publishing,
 - [ ] Users / invites
 - [x] Revalidation on save
 - [x] Front-page lead slot, set from the story's own editor
+- [x] Front page arranger — all four slots, drag to order (`/admin/front`)
 
 ### Phase 5 — Public forms
 - [ ] Server actions for tip/volunteer/reel/contact → `submissions`
@@ -357,6 +358,16 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 - যাচাইয়ের অবস্থা is **hidden for harmony stories** — a harmony story carries no verdict, and the list drops that column too rather than printing a meaningless "যাচাই চলছে".
 - `/admin/posts` now redirects to `/admin/articles`, so old tabs and bookmarks still land somewhere.
 - Checked: every new route loads with the right `h1` and no 4xx/5xx; `next build`, `tsc --noEmit`, `eslint` clean.
+
+**2026-12-19 (session 3i): all four front-page slots, arranged by drag.**
+- User: "the 4 lead are there as the 1st is the big and 3 — we need to have all them there and see how we set the dragging lead". Right: only slot 1 was ever settable. The three cards beside it were **hard-coded in the template** — a static campaigns card, `posts[0]`, `stories[0]` — so an editor controlled a quarter of their own front page.
+- `supabase/migrations/20261219120000_lead_slots_four.sql`: slots widened 1-3 → **1-4** (1 the big lead, 2-4 the cards), and `fact_checks` gains the same two columns, so **anything the site publishes can hold a slot** (user: "we can give anything on the lead"). The static campaigns card loses its guaranteed place; campaigns are not rows yet, so nothing can pin one. It survives only as the slot-4 fallback.
+- New `arrange_lead(jsonb)` writes a whole front page in one call from `[{kind, id}, …]` in slot order — exactly what a drag produces, so the page is never seen half-rearranged. It clears every slot before assigning, because the numbers are unique only by convention across three tables; a single pass would briefly put two stories in one slot. Refuses more than four, an unknown kind, or the same row twice. `set_lead_slot()` keeps the three-way table dispatch in one place, so `promote_to_lead`/`demote_from_lead` no longer repeat it.
+- `/admin/front` is the arranger: four rows, HTML5 drag to reorder, **plus উপরে/নিচে buttons on every row** — a page arrangeable only by mouse is one some editors cannot arrange. Right-hand pool lists everything published, filtered by kind and title. Empty slots are shown as dashed rows that say the site will fill them itself. The form posts one `slot` field per row, so the browser's own field order *is* the arrangement; no index juggling.
+- `getLead()` → **`getFront()`**, returning up to four slots as one flat `Lead` shape any of the three tables can fill, published rows only. `FrontGrid` renders slot 1 as the lead and 2-4 as the cards, each empty slot falling back to what the template used to hard-code, so the page is never blank or short.
+- Fact-check verdicts reuse the map's four inks (`true→verified`, `false→false`, `misleading→misleading`, `context/unverified→awaiting`), so a reader meets one language of colour across the front page.
+- The lead checkbox now appears in all three editors, and every list carries the slot badge.
+- Checks: `scripts/lead-test.mjs` rewritten, **19/19** against the live database — mixed-kind arrangement, reorder, the three refusals, promote cascading over four, demote closing the gap, both constraints, anon locked out of all three functions — and it restores the slots it borrowed. Driven end to end in a real browser: added three rows, moved one with the keyboard control, saved, and the public page came back in that order. `next build`, `tsc --noEmit`, `eslint` clean.
 
 **2026-12-19 (session 3h): admin nav matched to the public nav, word for word.**
 - User: "the sections and the admin doesnt align". Correct — 3g matched the *routes* but not the labels or the order. Public header said ইনসিডেন্ট ওয়াচ where the admin said ঘটনা, and মতামত/আর্টিকেল were swapped.

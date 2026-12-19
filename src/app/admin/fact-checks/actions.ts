@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { requireEditor } from "@/lib/admin/session";
 import { TAGS } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
+import { applyLead } from "@/lib/admin/lead";
 import type { SaveState } from "../incidents/actions";
 
 export type { SaveState };
@@ -69,6 +70,11 @@ export async function saveFactCheck(_prev: SaveState, form: FormData): Promise<S
   };
 
   let factCheckId = id;
+  // Read the slot before the update, so the lead call below knows whether this
+  // row is already on the front page.
+  const before = id
+    ? (await supabase.from("fact_checks").select("is_lead, lead_order").eq("id", id).single()).data
+    : null;
 
   if (id) {
     const { error } = await supabase.from("fact_checks").update(row).eq("id", id);
@@ -91,9 +97,16 @@ export async function saveFactCheck(_prev: SaveState, form: FormData): Promise<S
       .insert(sources.map((s) => ({ ...s, fact_check_id: factCheckId })));
   }
 
+  const leadError = await applyLead(supabase, "fact_check", factCheckId, form.get("is_lead") === "on", before);
+  if (leadError) return { error: leadError };
+
   revalidateTag(TAGS.factChecks, "max");
+  // The front-page cascade can move an incident's or a post's slot too.
+  revalidateTag(TAGS.incidents, "max");
+  revalidateTag(TAGS.posts, "max");
   revalidatePath("/", "layout");
   revalidatePath("/admin/fact-checks");
+  revalidatePath("/admin/front");
   if (!id) redirect(`/admin/fact-checks/${factCheckId}`);
   return { ok: true };
 }
@@ -103,8 +116,12 @@ export async function deleteFactCheck(form: FormData) {
   const id = String(form.get("id") ?? "");
   if (!id) return;
   const supabase = await createClient();
+  // Close the front-page rotation up first; the row is about to stop existing.
+  await supabase.rpc("demote_from_lead", { p_kind: "fact_check", p_id: id });
   await supabase.from("fact_checks").delete().eq("id", id);
   revalidateTag(TAGS.factChecks, "max");
+  revalidateTag(TAGS.incidents, "max");
+  revalidateTag(TAGS.posts, "max");
   revalidatePath("/", "layout");
   redirect("/admin/fact-checks");
 }
