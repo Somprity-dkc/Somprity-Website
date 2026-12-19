@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { savePost, deletePost, type SaveState } from "../actions";
 import { Card, Field, input } from "@/components/admin/ui";
 import { ImageField } from "@/components/admin/image-field";
+import { LeadField } from "@/components/admin/lead-field";
 import { blocksToText } from "@/lib/admin/blocks";
 import type { PostRow } from "@/lib/supabase/types";
 
@@ -166,6 +167,7 @@ export function PostForm({ post }: { post: PostRow | null }) {
           <Field label="ট্যাগ" hint="কমা দিয়ে আলাদা করুন।">
             <input name="tags" defaultValue={(p?.tags ?? []).join(", ")} className={input} />
           </Field>
+          <LeadField kind="post" isLead={p?.is_lead ?? false} order={p?.lead_order ?? null} />
         </div>
       </Card>
 

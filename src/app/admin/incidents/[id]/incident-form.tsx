@@ -6,6 +6,7 @@ import { saveIncident, deleteIncident, type SaveState } from "../actions";
 import { Card, Field, input } from "@/components/admin/ui";
 import { SourcesField } from "@/components/admin/sources-field";
 import { ImageField } from "@/components/admin/image-field";
+import { LeadField } from "@/components/admin/lead-field";
 import meta from "@/data/bd-meta.json";
 import type { IncidentWithSources } from "@/lib/supabase/types";
 
@@ -125,6 +126,7 @@ export function IncidentForm({ incident }: { incident: IncidentWithSources | nul
             <input type="checkbox" name="is_sample" defaultChecked={i?.is_sample ?? false} />
             নমুনা কনটেন্ট (সাইটে “নমুনা” লেবেল দেখাবে)
           </label>
+          <LeadField kind="incident" isLead={i?.is_lead ?? false} order={i?.lead_order ?? null} />
         </div>
       </Card>
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireEditor } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/shell";
-import { EmptyRow, StatusPill, Table } from "@/components/admin/ui";
+import { EmptyRow, LeadBadge, StatusPill, Table } from "@/components/admin/ui";
 import type { PostRow } from "@/lib/supabase/types";
 
 export const POST_TYPE: Record<string, string> = {
@@ -25,7 +25,7 @@ export default async function PostsList({ searchParams }: PageProps<"/admin/post
   const supabase = await createClient();
   let query = supabase
     .from("posts")
-    .select("id, slug, type, title_bn, author_name, status, published_at")
+    .select("id, slug, type, title_bn, author_name, status, published_at, is_lead, lead_order")
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(200);
   if (type) query = query.eq("type", type);
@@ -34,7 +34,7 @@ export default async function PostsList({ searchParams }: PageProps<"/admin/post
   const { data, error } = await query;
   const rows = (data ?? []) as Pick<
     PostRow,
-    "id" | "slug" | "type" | "title_bn" | "author_name" | "status" | "published_at"
+    "id" | "slug" | "type" | "title_bn" | "author_name" | "status" | "published_at" | "is_lead" | "lead_order"
   >[];
 
   return (
@@ -84,6 +84,7 @@ export default async function PostsList({ searchParams }: PageProps<"/admin/post
                 <Link href={`/admin/posts/${r.id}`} className="font-medium no-underline hover:text-teal-deep">
                   {r.title_bn}
                 </Link>
+                {r.lead_order ? <LeadBadge order={r.lead_order} /> : null}
               </td>
               <td className="px-4 py-3 text-navy-soft">{POST_TYPE[r.type] ?? r.type}</td>
               <td className="px-4 py-3 text-navy-soft">{r.author_name ?? "—"}</td>

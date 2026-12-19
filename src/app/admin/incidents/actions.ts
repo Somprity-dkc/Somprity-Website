@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { requireEditor } from "@/lib/admin/session";
 import { TAGS } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
+import { applyLead } from "@/lib/admin/lead";
 
 export type SaveState = { error?: string; ok?: boolean };
 
@@ -59,6 +60,11 @@ export async function saveIncident(_prev: SaveState, form: FormData): Promise<Sa
   };
 
   let incidentId = id;
+  // Read the slot before the update, so the lead call below knows whether this
+  // row is already in the rotation.
+  const before = id
+    ? (await supabase.from("incidents").select("is_lead, lead_order").eq("id", id).single()).data
+    : null;
 
   if (id) {
     const { error } = await supabase.from("incidents").update(row).eq("id", id);
@@ -82,7 +88,17 @@ export async function saveIncident(_prev: SaveState, form: FormData): Promise<Sa
       .insert(sources.map((s) => ({ ...s, incident_id: incidentId })));
   }
 
+  const leadError = await applyLead(
+    supabase,
+    "incident",
+    incidentId,
+    form.get("is_lead") === "on",
+    before,
+  );
+  if (leadError) return { error: leadError };
+
   revalidateTag(TAGS.incidents, "max");
+  revalidateTag(TAGS.posts, "max"); // the lead cascade can move a post's slot too
   revalidatePath("/", "layout");
   revalidatePath("/admin/incidents");
   if (!id) redirect(`/admin/incidents/${incidentId}`);
@@ -94,8 +110,11 @@ export async function deleteIncident(form: FormData) {
   const id = String(form.get("id") ?? "");
   if (!id) return;
   const supabase = await createClient();
+  // Close the lead rotation up first; the row is about to stop existing.
+  await supabase.rpc("demote_from_lead", { p_kind: "incident", p_id: id });
   await supabase.from("incidents").delete().eq("id", id);
   revalidateTag(TAGS.incidents, "max");
+  revalidateTag(TAGS.posts, "max");
   revalidatePath("/", "layout");
   redirect("/admin/incidents");
 }

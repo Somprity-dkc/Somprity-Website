@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireEditor } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/shell";
-import { EmptyRow, StatusPill, Table } from "@/components/admin/ui";
+import { EmptyRow, LeadBadge, StatusPill, Table } from "@/components/admin/ui";
 import meta from "@/data/bd-meta.json";
 import type { IncidentRow } from "@/lib/supabase/types";
 
@@ -27,7 +27,7 @@ export default async function IncidentsList({ searchParams }: PageProps<"/admin/
   const supabase = await createClient();
   let query = supabase
     .from("incidents")
-    .select("id, slug, title_bn, district_code, occurred_on, verification, kind, status, is_sample")
+    .select("id, slug, title_bn, district_code, occurred_on, verification, kind, status, is_sample, is_lead, lead_order")
     .order("occurred_on", { ascending: false })
     .limit(200);
   if (status) query = query.eq("status", status);
@@ -36,7 +36,17 @@ export default async function IncidentsList({ searchParams }: PageProps<"/admin/
   const { data, error } = await query;
   const rows = (data ?? []) as Pick<
     IncidentRow,
-    "id" | "slug" | "title_bn" | "district_code" | "occurred_on" | "verification" | "kind" | "status" | "is_sample"
+    | "id"
+    | "slug"
+    | "title_bn"
+    | "district_code"
+    | "occurred_on"
+    | "verification"
+    | "kind"
+    | "status"
+    | "is_sample"
+    | "is_lead"
+    | "lead_order"
   >[];
 
   return (
@@ -94,6 +104,7 @@ export default async function IncidentsList({ searchParams }: PageProps<"/admin/
                 <Link href={`/admin/incidents/${r.id}`} className="font-medium no-underline hover:text-teal-deep">
                   {r.title_bn}
                 </Link>
+                {r.lead_order ? <LeadBadge order={r.lead_order} /> : null}
                 {r.is_sample ? <span className="ml-2 text-[0.78rem] text-navy-soft">নমুনা</span> : null}
               </td>
               <td className="px-4 py-3 text-navy-soft">{DISTRICT.get(r.district_code ?? "") ?? "—"}</td>

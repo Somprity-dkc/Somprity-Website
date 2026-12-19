@@ -6,6 +6,7 @@ import { requireEditor } from "@/lib/admin/session";
 import { TAGS } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { textToBlocks } from "@/lib/admin/blocks";
+import { applyLead } from "@/lib/admin/lead";
 import type { SaveState } from "../incidents/actions";
 
 export type { SaveState };
@@ -53,6 +54,13 @@ export async function savePost(_prev: SaveState, form: FormData): Promise<SaveSt
     published_at: status === "published" ? new Date().toISOString() : null,
   };
 
+  let postId = id;
+  // Read the slot before the update, so the lead call below knows whether this
+  // row is already in the rotation.
+  const before = id
+    ? (await supabase.from("posts").select("is_lead, lead_order").eq("id", id).single()).data
+    : null;
+
   if (id) {
     const { error } = await supabase.from("posts").update(row).eq("id", id);
     if (error) return { error: error.message };
@@ -63,14 +71,17 @@ export async function savePost(_prev: SaveState, form: FormData): Promise<SaveSt
       .select("id")
       .single();
     if (error) return { error: error.message };
-    revalidateTag(TAGS.posts, "max");
-  revalidatePath("/", "layout");
-    redirect(`/admin/posts/${data.id}`);
+    postId = data.id;
   }
 
+  const leadError = await applyLead(supabase, "post", postId, form.get("is_lead") === "on", before);
+  if (leadError) return { error: leadError };
+
   revalidateTag(TAGS.posts, "max");
+  revalidateTag(TAGS.incidents, "max"); // the lead cascade can move an incident's slot too
   revalidatePath("/", "layout");
   revalidatePath("/admin/posts");
+  if (!id) redirect(`/admin/posts/${postId}`);
   return { ok: true };
 }
 
@@ -79,8 +90,11 @@ export async function deletePost(form: FormData) {
   const id = String(form.get("id") ?? "");
   if (!id) return;
   const supabase = await createClient();
+  // Close the lead rotation up first; the row is about to stop existing.
+  await supabase.rpc("demote_from_lead", { p_kind: "post", p_id: id });
   await supabase.from("posts").delete().eq("id", id);
   revalidateTag(TAGS.posts, "max");
+  revalidateTag(TAGS.incidents, "max");
   revalidatePath("/", "layout");
   redirect("/admin/posts");
 }

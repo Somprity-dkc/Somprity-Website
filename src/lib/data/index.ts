@@ -25,7 +25,7 @@ import {
   type Video,
 } from "@/data/samples";
 import { hasSupabase, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
-import type { FactCheckRow, IncidentRow, PostRow, SourceRow } from "@/lib/supabase/types";
+import type { FactCheckRow, IncidentRow, PostRow, SourceRow, Verification } from "@/lib/supabase/types";
 
 export type { Debunk, HarmonyStory, Incident, Opinion, Post, Video };
 
@@ -125,6 +125,105 @@ export async function getDebunks(): Promise<Debunk[]> {
     finding_en: r.finding_en,
     isSample: true as const,
   }));
+}
+
+// ---------------------------------------------------------------- lead
+
+/**
+ * The story pinned to the top of the home page. Either kind can hold the slot,
+ * so this is a flat shape the front grid can render without caring which table
+ * it came from. `path` is language-agnostic; the caller prefixes the locale.
+ */
+export type Lead = {
+  kind: "incident" | "post";
+  slug: string;
+  path: string;
+  title_bn: string;
+  title_en: string;
+  summary_bn: string;
+  summary_en: string;
+  cover: string | null;
+  /** Incidents only — drives the status dot and its label. */
+  verification?: Verification;
+  /** Incidents only. */
+  district?: string;
+  month?: string;
+  /** Posts only. */
+  kind_bn?: string;
+  kind_en?: string;
+  minutes?: number;
+  isSample: boolean;
+};
+
+const postPath = (type: PostRow["type"]) =>
+  type === "opinion" ? "/opinion" : type === "video" ? "/videos" : "/articles";
+
+/**
+ * Slot 1 across both tables, or null when nothing is pinned — in which case the
+ * front grid keeps its own fallback and the page still renders.
+ */
+export async function getLead(): Promise<Lead | null> {
+  "use cache";
+  cacheTag(TAGS.incidents);
+  cacheTag(TAGS.posts);
+  cacheLife("hours");
+  if (!hasSupabase) return null;
+
+  const client = db();
+  const [incidents, posts] = await Promise.all([
+    client
+      .from("incidents")
+      .select("*")
+      .eq("status", "published")
+      .not("lead_order", "is", null)
+      .order("lead_order")
+      .limit(1),
+    client
+      .from("posts")
+      .select("*")
+      .eq("status", "published")
+      .not("lead_order", "is", null)
+      .order("lead_order")
+      .limit(1),
+  ]);
+
+  const incident = (incidents.data ?? [])[0] as (IncidentRow & { lead_order: number }) | undefined;
+  const post = (posts.data ?? [])[0] as (PostRow & { lead_order: number }) | undefined;
+
+  // Both tables share one sequence, so the lower slot number wins outright.
+  const pickPost = post && (!incident || post.lead_order < incident.lead_order);
+
+  if (pickPost && post) {
+    return {
+      kind: "post",
+      slug: post.slug,
+      path: `${postPath(post.type)}/${post.slug}`,
+      title_bn: post.title_bn,
+      title_en: post.title_en,
+      summary_bn: post.excerpt_bn,
+      summary_en: post.excerpt_en,
+      cover: post.cover_image,
+      kind_bn: POST_KIND[post.type]?.[0] ?? "প্রবন্ধ",
+      kind_en: POST_KIND[post.type]?.[1] ?? "Article",
+      minutes: post.read_minutes ?? 4,
+      isSample: false,
+    };
+  }
+  if (!incident) return null;
+  return {
+    kind: "incident",
+    slug: incident.slug,
+    path: `/incidents/${incident.slug}`,
+    title_bn: incident.title_bn,
+    title_en: incident.title_en,
+    summary_bn: incident.summary_bn,
+    summary_en: incident.summary_en,
+    cover: incident.cover_image,
+    verification: incident.verification,
+    district: incident.district_code ?? "dhaka",
+    month: month(incident.occurred_on),
+    isSample: incident.is_sample,
+  };
 }
 
 // ---------------------------------------------------------------- posts

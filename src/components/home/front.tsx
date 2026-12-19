@@ -5,6 +5,7 @@ import meta from "@/data/bd-meta.json";
 import { href, monthFmt, numberFmt, t, type Locale } from "@/lib/i18n";
 import type { Dict } from "@/i18n/dict";
 import type { Incident, HarmonyStory, Post, Verification } from "@/data/samples";
+import type { Lead } from "@/lib/data";
 import { RailMap } from "./rail-map";
 
 type Meta = { districts: { id: string; bn: string; en: string; cx: number; cy: number }[] };
@@ -124,14 +125,44 @@ export function FrontGrid({
   incidents,
   stories,
   posts,
+  lead: pinned,
 }: {
   lang: Locale;
   d: Dict;
   incidents: Incident[];
   stories: HarmonyStory[];
   posts: Post[];
+  /** Slot 1, set in the admin. Null until an editor pins something. */
+  lead?: Lead | null;
 }) {
-  const lead = incidents.find((i) => i.slug === "sample-dhaka-fake-video") ?? incidents[0];
+  // Nothing pinned yet: fall back to the newest incident, so the page is never
+  // blank while the editors are still learning the control.
+  const fallback = incidents[0];
+  const lead: Lead = pinned ?? {
+    kind: "incident",
+    slug: fallback.slug,
+    path: `/incidents/${fallback.slug}`,
+    title_bn: fallback.title_bn,
+    title_en: fallback.title_en,
+    summary_bn: fallback.summary_bn,
+    summary_en: fallback.summary_en,
+    cover: null,
+    verification: fallback.verification,
+    district: fallback.district,
+    month: fallback.month,
+    isSample: fallback.isSample ?? false,
+  };
+  const leadHref = href(lang, lead.path);
+  const leadKicker =
+    lead.kind === "incident" && lead.verification
+      ? d.map.status[lead.verification]
+      : lang === "bn"
+        ? (lead.kind_bn ?? "")
+        : (lead.kind_en ?? "");
+  const leadMeta =
+    lead.kind === "incident" && lead.district && lead.month
+      ? `${districtName(lead.district, lang)} · ${monthLabel(lead.month, lang)}`
+      : `${numberFmt(lang).format(lead.minutes ?? 4)} ${d.front.minutes}`;
   const story = stories[0];
   const post = posts[0];
 
@@ -168,10 +199,10 @@ export function FrontGrid({
         <main>
           {/* lead: picture left, headline and dek right (one column on phones) */}
           <article className="settle grid gap-4 sm:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)] sm:items-stretch sm:gap-6">
-            <Link href={href(lang, `/incidents/${lead.slug}`)} className="group block no-underline sm:order-1">
+            <Link href={leadHref} className="group block no-underline sm:order-1">
               <div className="relative aspect-[16/11] overflow-hidden bg-sheet-2">
                 <Image
-                  src="/art/fact-mock-photo.webp"
+                  src={lead.cover || "/art/fact-mock-photo.webp"}
                   alt=""
                   fill
                   priority
@@ -182,18 +213,18 @@ export function FrontGrid({
             </Link>
             {/* the picture keeps its ratio; the text fits inside that height and the meta line sits on its bottom edge */}
             <div className="flex flex-col sm:order-2 sm:h-full">
-              <Kicker label={d.map.status[lead.verification]} dot={lead.verification} />
+              <Kicker label={leadKicker} dot={lead.verification} />
               <h1 className="mt-2 font-display text-[clamp(1.85rem,3.4vw,2.7rem)] font-normal leading-[1.12] tracking-[-0.015em] text-navy">
-                <Link href={href(lang, `/incidents/${lead.slug}`)} className="no-underline transition-colors hover:text-teal">
+                <Link href={leadHref} className="no-underline transition-colors hover:text-teal">
                   {t(lead, "title", lang)}
                 </Link>
               </h1>
               <p className="mt-2.5 line-clamp-4 max-w-[48ch] text-[1.02rem] leading-[1.6] text-navy-soft">{t(lead, "summary", lang)}</p>
               <p className="mt-2.5 flex flex-wrap items-center gap-2 pt-1 text-[0.85rem] text-navy-soft sm:mt-auto">
-                <span>
-                  {districtName(lead.district, lang)} · {monthLabel(lead.month, lang)}
-                </span>
-                <span className="stamp !border-[1.5px] !px-1.5 !py-0 text-[0.72rem] text-orange-ink">{d.map.sampleTag}</span>
+                <span>{leadMeta}</span>
+                {lead.isSample && (
+                  <span className="stamp !border-[1.5px] !px-1.5 !py-0 text-[0.72rem] text-orange-ink">{d.map.sampleTag}</span>
+                )}
               </p>
             </div>
           </article>

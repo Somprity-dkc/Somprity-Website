@@ -48,6 +48,21 @@ export function StatusPill({ status }: { status: string }) {
   );
 }
 
+const SLOT_BN: Record<number, string> = { 1: "১", 2: "২", 3: "৩" };
+
+/** Which front-page lead slot a row holds, so the list shows it at a glance. */
+export function LeadBadge({ order }: { order: number }) {
+  const first = order === 1;
+  return (
+    <span
+      className={`ml-2 px-1.5 py-0.5 text-[0.74rem] ${first ? "bg-teal-wash text-teal-deep" : "bg-sheet-2 text-navy-soft"}`}
+      title={first ? "প্রথম পাতার প্রধান খবর" : "প্রধান খবরের পরের সারিতে"}
+    >
+      প্রথম পাতা {SLOT_BN[order] ?? order}
+    </span>
+  );
+}
+
 export function EmptyRow({ children }: { children: ReactNode }) {
   return (
     <tr>

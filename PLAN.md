@@ -281,6 +281,7 @@ Skip v1: comments, revision history, audit log, analytics, scheduled publishing,
 - [x] Media library
 - [ ] Users / invites
 - [x] Revalidation on save
+- [x] Front-page lead slot, set from the story's own editor
 
 ### Phase 5 — Public forms
 - [ ] Server actions for tip/volunteer/reel/contact → `submissions`
@@ -347,6 +348,16 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 - `scripts/rls-test.mjs`: nine checks against the live project with the anon key. Anon reads published rows and districts and can post a tip; anon cannot read drafts, submissions or profiles, cannot write or edit an incident, and sees no source belonging to an unpublished parent. All nine pass.
 - `next build` clean. `/admin/login` serves the real form now that keys exist.
 - **Next:** create the first admin account and set `profiles.role = 'admin'`, then repoint the public pages at `src/lib/data`.
+
+**2026-12-19 (session 3e): front-page lead slot.**
+- Reviewed the CTG Post Bangla admin (`D:\Websites\CTG_Post\ctgpost-admin-bn-main`) for patterns worth borrowing. Its `promoteLead.ts` cascade is the one we had no workaround for: the home page lead was `incidents.find(slug === "sample-dhaka-fake-video") ?? incidents[0]`, so no editor could choose it.
+- `supabase/migrations/20261219110000_lead_slots.sql`: `is_lead` + `lead_order` on **both** `incidents` and `posts`, so a post can lead the page as well as an incident (user's choice, 2026-12-19). Slots are 1-3 and the sequence is **shared across the two tables**, which no single-table constraint can enforce — `promote_to_lead(kind, id)` and `demote_from_lead(kind, id)` are the only supported way to change one, and each takes `pg_advisory_xact_lock` so two editors publishing at once cannot both land on slot 1. Check constraints still catch the obvious: range 1-3, and `lead_order` requires `is_lead`.
+- Promote cascades 1→2, 2→3, 3→unpinned-but-still-flagged. Demote closes the gap behind it. Both are `security invoker` with an `is_editor()` guard, and `execute` is revoked from `anon`.
+- `getLead()` in `src/lib/data/index.ts` returns slot 1 among **published** rows, as one flat `Lead` shape either table can fill, or null. A draft may hold a slot — the public read skips it and the next slot shows, so an editor can line up tomorrow's lead today.
+- Editor control is a checkbox in the "প্রকাশ" card of both editors, applied only when the save succeeds. Lifting a story that is already second or third to slot 1 is a **separate button** (`src/app/admin/lead-actions.ts`): re-saving a typo fix on the number-two story must not quietly push it onto the front page. Lists show a `LeadBadge` so the pinned rows are findable.
+- Deleting a story demotes it first, so the rotation closes rather than leaving a hole.
+- Checks: `scripts/lead-test.mjs` 15/15 against the live database (anon refused, cross-table cascade, fourth promotion drops the oldest, demote closes the gap, both constraints refuse) and it restores the slots afterwards. End to end: pinned a post → `/` led with it, `<h1>` linking `/articles/spot-hate-speech`, kicker "প্রবন্ধ", meta "৬ মিনিট পড়ার সময়", `/en` the English title; unpinned → fell back to the newest incident, 200. `next build`, `tsc --noEmit` clean; `eslint` clean on the files touched (the one error is the pre-existing `fact-story.tsx:295`).
+- **Still to do from the CTG review, in the order agreed:** draft autosave + alt text + audit log; admin restyle; Tiptap last, since it is the one that touches the block schema.
 
 **2026-12-19 (session 3): Phase 3 database + Phase 4 admin, first pass.**
 - `.env.example` added and un-ignored in `.gitignore` (`.env*` was swallowing it). Real keys go in `.env.local`, never committed.

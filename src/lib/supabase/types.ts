@@ -54,6 +54,9 @@ export type IncidentRow = {
   cover_image: string | null;
   status: Status;
   published_at: string | null;
+  /** Front-page lead: slot 1-3 when pinned, null when only a candidate. */
+  is_lead: boolean;
+  lead_order: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -106,6 +109,9 @@ export type PostRow = {
   tags: string[];
   status: Status;
   published_at: string | null;
+  /** Front-page lead: slot 1-3 when pinned, null when only a candidate. */
+  is_lead: boolean;
+  lead_order: number | null;
   created_at: string;
   updated_at: string;
 };
