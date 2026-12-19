@@ -26,7 +26,7 @@ export function LeadField({
 }) {
   const pinned = order != null;
   return (
-    <div className="border-t border-rule pt-4 sm:col-span-2">
+    <div className="pt-1">
       <input type="hidden" name="lead_kind" value={kind} />
       <label className="flex items-start gap-2.5 text-[0.9rem]">
         <input type="checkbox" name="is_lead" defaultChecked={pinned} className="mt-1" />

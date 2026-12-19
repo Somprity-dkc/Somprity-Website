@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { input } from "./ui";
+import { boxed } from "./editor";
 
 const FAITHS: [string, string][] = [
   ["islam", "ইসলাম"],
@@ -24,12 +24,12 @@ export function PerspectivesField({ initial }: { initial: Row[] }) {
   return (
     <div className="space-y-3">
       {rows.map((row, i) => (
-        <div key={i} className="grid gap-2 border border-rule p-3 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+        <div key={i} className="grid gap-2 rounded-[3px] border border-rule bg-paper p-3 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
           <select
             name="perspective_faith"
             value={row.faith}
             onChange={(e) => set(i, { faith: e.target.value })}
-            className={input}
+            className={`${boxed} self-start`}
           >
             {FAITHS.map(([v, label]) => (
               <option key={v} value={v}>
@@ -45,7 +45,7 @@ export function PerspectivesField({ initial }: { initial: Row[] }) {
               value={row.text_bn}
               onChange={(e) => set(i, { text_bn: e.target.value })}
               placeholder="বাংলা পাঠ"
-              className={input}
+              className={boxed}
             />
             <textarea
               name="perspective_text_en"
@@ -53,7 +53,7 @@ export function PerspectivesField({ initial }: { initial: Row[] }) {
               value={row.text_en}
               onChange={(e) => set(i, { text_en: e.target.value })}
               placeholder="English text"
-              className={input}
+              className={boxed}
             />
           </div>
 

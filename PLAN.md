@@ -349,6 +349,17 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 - `next build` clean. `/admin/login` serves the real form now that keys exist.
 - **Next:** create the first admin account and set `profiles.role = 'admin'`, then repoint the public pages at `src/lib/data`.
 
+**2026-12-19 (session 3f): story editor restyle.**
+- The three editors were a stack of generic `Card` boxes: the headline had the same weight as the tag field, and nothing said which parts are the story and which file it. Rebuilt on the CTG Post admin's "প্রথম পাতা" idea — story on a reading measure, filing column beside it — in Somprity's own ink rather than their newsprint.
+- `src/components/admin/editor.tsx` holds the chrome: `EditorLayout` (68ch composing column + 19rem filing column, hairline-separated, sticky at `lg+`), `Headline` / `HeadlineArea` / `Standfirst` / `Body`, `Block`, `Filed`, `Line`, `Stamp`, `Alerts`, `PublishActions`, and two field styles — `ruled` (transparent on one bottom rule) and `boxed` (for the filing column, where controls sit close together).
+- `Headline` is a **textarea, not an input**: a long Bangla headline has to wrap rather than scroll out of sight on a phone. Enter is swallowed, because a newline would reach the public page.
+- Filing column, in order: status stamp, অবস্থা, ধরন/রায়, slug, the per-type fields, cover, lead, then the publish action. On phones the primary action pins to the bottom with safe-area padding, and the in-column copy is hidden, so there is exactly one save button per screen.
+- Bangla is never uppercased or letter-spaced here — labels carry weight and size instead, because tracking breaks conjuncts and matras.
+- Repeaters (sources, perspectives) moved onto `boxed` and their kind select now sits `self-start`; it had been stretching to the full height of its row.
+- `Card` and `Field` removed from `ui.tsx` — nothing used them once the editors moved; `input` stays for the media library.
+- Checked at 1440px and 390px with real rows in all three editors; `next build`, `tsc --noEmit` and `eslint` clean.
+- **`src/hooks/use-form-autosave.ts` is written but not yet wired into the forms** — it reads the `<form>` element rather than controlled state, so our uncontrolled editors needed no rewrite. Next job is wiring it in, with the restore path remounting the controlled children (repeaters, image picker) since a DOM write does not stick on those.
+
 **2026-12-19 (session 3e): front-page lead slot.**
 - Reviewed the CTG Post Bangla admin (`D:\Websites\CTG_Post\ctgpost-admin-bn-main`) for patterns worth borrowing. Its `promoteLead.ts` cascade is the one we had no workaround for: the home page lead was `incidents.find(slug === "sample-dhaka-fake-video") ?? incidents[0]`, so no editor could choose it.
 - `supabase/migrations/20261219110000_lead_slots.sql`: `is_lead` + `lead_order` on **both** `incidents` and `posts`, so a post can lead the page as well as an incident (user's choice, 2026-12-19). Slots are 1-3 and the sequence is **shared across the two tables**, which no single-table constraint can enforce — `promote_to_lead(kind, id)` and `demote_from_lead(kind, id)` are the only supported way to change one, and each takes `pg_advisory_xact_lock` so two editors publishing at once cannot both land on slot 1. Check constraints still catch the obvious: range 1-3, and `lead_order` requires `is_lead`.

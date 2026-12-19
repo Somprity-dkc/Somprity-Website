@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { input } from "./ui";
+import { boxed } from "./editor";
 import type { SourceRow } from "@/lib/supabase/types";
 
 const KINDS: [string, string][] = [
@@ -27,12 +27,12 @@ export function SourcesField({ initial }: { initial: Row[] }) {
   return (
     <div className="space-y-3">
       {rows.map((row, i) => (
-        <div key={i} className="grid gap-2 border border-rule p-3 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+        <div key={i} className="grid gap-2 rounded-[3px] border border-rule bg-paper p-3 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
           <select
             name="source_kind"
             value={row.kind}
             onChange={(e) => set(i, { kind: e.target.value as Row["kind"] })}
-            className={input}
+            className={`${boxed} self-start`}
           >
             {KINDS.map(([v, label]) => (
               <option key={v} value={v}>
@@ -47,14 +47,14 @@ export function SourcesField({ initial }: { initial: Row[] }) {
               value={row.title_bn}
               onChange={(e) => set(i, { title_bn: e.target.value })}
               placeholder="সূত্রের শিরোনাম (বাংলা)"
-              className={input}
+              className={boxed}
             />
             <input
               name="source_title_en"
               value={row.title_en}
               onChange={(e) => set(i, { title_en: e.target.value })}
               placeholder="Source title (English)"
-              className={input}
+              className={boxed}
             />
             <input
               name="source_url"
@@ -62,7 +62,7 @@ export function SourcesField({ initial }: { initial: Row[] }) {
               onChange={(e) => set(i, { url: e.target.value })}
               placeholder="https://…"
               inputMode="url"
-              className={input}
+              className={boxed}
             />
           </div>
 

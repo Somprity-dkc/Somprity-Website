@@ -1,39 +1,11 @@
-// Admin form primitives. Plain inputs on the project's tokens — no component
-// library — so the admin stays light and matches the public site's ink.
+// Admin primitives shared by the list screens. The story editors have their
+// own chrome in editor.tsx; `input` stays here because the repeaters and the
+// media library use it.
 
 import type { ReactNode } from "react";
 
 export const input =
   "w-full border border-rule bg-paper px-3 py-2 text-[0.95rem] outline-none focus:border-teal disabled:opacity-60";
-
-export function Field({
-  label,
-  hint,
-  children,
-  wide,
-}: {
-  label: string;
-  hint?: string;
-  children: ReactNode;
-  wide?: boolean;
-}) {
-  return (
-    <label className={`block ${wide ? "sm:col-span-2" : ""}`}>
-      <span className="text-[0.82rem] font-medium text-navy-soft">{label}</span>
-      <span className="mt-1.5 block">{children}</span>
-      {hint ? <span className="mt-1 block text-[0.78rem] text-navy-soft">{hint}</span> : null}
-    </label>
-  );
-}
-
-export function Card({ title, children }: { title?: string; children: ReactNode }) {
-  return (
-    <section className="bg-sheet p-5 shadow-[0_0_0_1px_var(--color-rule)]">
-      {title ? <h2 className="mb-4 text-[1.05rem] font-semibold">{title}</h2> : null}
-      {children}
-    </section>
-  );
-}
 
 const STATUS_CLASS: Record<string, string> = {
   published: "bg-teal-wash text-teal-deep",
