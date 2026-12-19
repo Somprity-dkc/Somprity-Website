@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { ScrollChoreography } from "@/components/scroll-choreography";
+import { ImageFade } from "@/components/image-fade";
 import { ScrollTop } from "@/components/scroll-top";
 import { MarginGutters } from "@/components/margin-gutters";
 import { InkFilters } from "@/components/ink-filters";
@@ -46,7 +47,17 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} suppressHydrationWarning className={`${tiro.variable} ${anek.variable} ${amiri.variable} ${deva.variable} ${brahmi.variable}`}>
       <body className="min-h-dvh antialiased" suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* `js` switches on the hidden starting state the scroll reveals animate out
+            of. The timer is the way back: if the scripts never arrive — a blocked
+            chunk, a bad network, an extension — nothing would ever reveal them, and
+            the page would read as blank. ScrollChoreography cancels it on mount. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('js');" +
+              "window.__revealFallback=setTimeout(function(){document.documentElement.classList.add('reveal-all')},3000)",
+          }}
+        />
         <InkFilters />
         <MarginGutters />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded focus:bg-navy focus:px-4 focus:py-2 focus:text-sheet">
@@ -54,6 +65,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </a>
         <SmoothScroll />
         <ScrollChoreography />
+        <ImageFade />
         <SiteHeader lang={lang} d={d.nav} />
         <main id="main">{children}</main>
         <SiteFooter lang={lang} d={d} />

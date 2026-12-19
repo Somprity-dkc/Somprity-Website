@@ -24,8 +24,9 @@ export function SectionHead({
   more?: string;
 }) {
   return (
-    <div className="mb-5 flex items-baseline justify-between gap-4 border-b-2 border-navy pb-2">
-      <h2 className="font-display text-[clamp(1.5rem,2.4vw,1.9rem)] font-normal leading-tight text-navy">{title}</h2>
+    <div className="mb-5">
+      <div className="flex items-baseline justify-between gap-4 pb-2">
+      <h2 className="settle font-display text-[clamp(1.5rem,2.4vw,1.9rem)] font-normal leading-tight text-navy">{title}</h2>
       {to && more ? (
         <Link href={to} className="group/more inline-flex shrink-0 items-center gap-2.5 no-underline">
           <span className="text-[0.95rem] font-medium text-navy transition-colors group-hover/more:text-orange-ink">{more}</span>
@@ -39,6 +40,9 @@ export function SectionHead({
       ) : (
         sub && <span className="shrink-0 text-[0.84rem] text-navy-soft">{sub}</span>
       )}
+      </div>
+      {/* the strongest horizontal on the page, so it is worth drawing in */}
+      <span data-rule-draw aria-hidden className="block h-0.5 bg-navy" />
     </div>
   );
 }
@@ -95,13 +99,13 @@ export function Videos({ lang, d, items }: { lang: Locale; d: Dict; items: Video
       <div className={GRID}>
         <article className="settle col-span-4 sm:col-span-12 lg:col-span-14">
           <Link href={href(lang, `/videos/${featured.slug}`)} className="group block no-underline">
-            <div className="relative aspect-video overflow-hidden bg-sheet-2">
+            <div data-parallax className="relative aspect-video overflow-hidden bg-sheet-2">
               <Image
                 src={featured.thumb}
                 alt=""
                 fill
                 sizes="(min-width:1024px) 44rem, 100vw"
-                className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                className="scale-[1.07] object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.1]"
               />
               <span className="absolute inset-0 grid place-items-center">
                 <span className="grid size-16 place-items-center rounded-full bg-navy/85 text-sheet transition-transform duration-300 group-hover:scale-110">

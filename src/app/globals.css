@@ -109,7 +109,45 @@
   }
 }
 
-/* ---- scroll reveal fallback (when JS is off; GSAP ScrollChoreography takes over under .js) ---- */
+/* ---- scroll reveal ----------------------------------------------------- */
+/* The starting state is set here, in CSS, and not by GSAP. A JavaScript
+   `from` tween cannot run until hydration, so the block paints at full
+   opacity first and is then yanked back to invisible — which reads as a
+   flicker on every load. Declared in the stylesheet it is simply the state
+   the element is born in; ScrollChoreography only ever animates towards
+   visible, and clears these properties when it is done.
+
+   Gated on html.js, which an inline script in the layout sets before any of
+   this paints: with JavaScript off nothing is ever hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .settle:not(.is-in) { opacity: 0; transform: translateY(22px); }
+  html.js [data-stagger] > *:not(.is-in) { opacity: 0; transform: translateY(16px); }
+  html.js [data-rule-draw]:not(.is-in) { transform: scaleX(0); transform-origin: 0 50%; }
+}
+/* Photographs fade in as they decode rather than snapping in. The marker is
+   set by ImageFade, and only ever on an image that had not finished loading,
+   so nothing already on screen is hidden in order to be shown again. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js img[data-fade="pending"] { opacity: 0; }
+  html.js img[data-fade="in"] { opacity: 1; transition: opacity 550ms cubic-bezier(0.16, 1, 0.3, 1); }
+}
+
+/* The escape hatch: set three seconds after load unless the choreography has
+   mounted and cancelled it. Content must never be unreadable because a script
+   did not load. */
+html.reveal-all .settle,
+html.reveal-all [data-stagger] > *,
+html.reveal-all img[data-fade="pending"],
+html.reveal-all [data-rule-draw] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* `.is-in` is added once the tween has played, and is what lets GSAP clear its
+   inline styles afterwards. Without it, clearing the inline opacity would hand
+   the element straight back to the rule above and hide it again — the drawn
+   rules in particular collapsed back to scaleX(0) the moment they finished. */
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html:not(.js) .settle, html:not(.js) .settle-tilt { animation: settle linear both; animation-timeline: view(); animation-range: entry 5% entry 55%; }

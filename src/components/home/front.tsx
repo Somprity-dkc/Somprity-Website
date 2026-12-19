@@ -226,19 +226,21 @@ export function FrontGrid({
           {/* lead: picture left, headline and dek right (one column on phones) */}
           <article className="settle grid gap-4 sm:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)] sm:items-stretch sm:gap-6">
             <Link href={leadHref} className="group block no-underline sm:order-1">
-              <div className="relative aspect-[16/11] overflow-hidden bg-sheet-2">
+              {/* scale-[1.07] is what gives the drift room: the picture is a
+                  little bigger than its crop, so it can move without baring an edge. */}
+              <div data-parallax className="relative aspect-[16/11] overflow-hidden bg-sheet-2">
                 <Image
                   src={lead.cover || "/art/fact-mock-photo.webp"}
                   alt=""
                   fill
                   priority
                   sizes="(min-width:1024px) 34rem, 100vw"
-                  className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                  className="scale-[1.07] object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.1]"
                 />
               </div>
             </Link>
             {/* the picture keeps its ratio; the text fits inside that height and the meta line sits on its bottom edge */}
-            <div className="flex flex-col sm:order-2 sm:h-full">
+            <div data-stagger className="flex flex-col sm:order-2 sm:h-full">
               <Kicker label={leadKicker} dot={lead.verification} />
               <h1 className="mt-2 font-display text-[clamp(1.85rem,3.4vw,2.7rem)] font-normal leading-[1.12] tracking-[-0.015em] text-navy">
                 <Link href={leadHref} className="no-underline transition-colors hover:text-teal">
@@ -256,7 +258,8 @@ export function FrontGrid({
           </article>
 
           {/* three featured, on the same baseline */}
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-rule pt-5 sm:mt-7 sm:grid-cols-3 sm:gap-6 sm:pt-6">
+          <span data-rule-draw aria-hidden className="mt-6 block h-px bg-rule sm:mt-7" />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 pt-5 sm:grid-cols-3 sm:gap-6 sm:pt-6" data-stagger>
             {three.map((s) => (
               <StoryCard key={s.key} s={s} />
             ))}
