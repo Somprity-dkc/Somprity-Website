@@ -1,68 +1,132 @@
-import Image from "next/image";
 import Link from "next/link";
-import { HandHeart, Megaphone, Film } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { href, numberFmt } from "@/lib/i18n";
 import type { Dict } from "@/i18n/dict";
 
-export function SiteFooter({ lang, d }: { lang: Locale; d: Dict }) {
-  const home = href(lang, "/");
-  const join = lang === "bn"
-    ? { title: "যুক্ত হোন", sub: "ফর্মগুলো শিগগিরই চালু হবে।", items: [
-        { Icon: Megaphone, label: "গুজব বা ঘটনা জানান" },
-        { Icon: HandHeart, label: "স্বেচ্ছাসেবক হোন" },
-        { Icon: Film, label: "রিলের লিংক জমা দিন" },
-      ] }
-    : { title: "Get involved", sub: "Forms open soon.", items: [
-        { Icon: Megaphone, label: "Report a rumour or incident" },
-        { Icon: HandHeart, label: "Volunteer" },
-        { Icon: Film, label: "Submit your reel link" },
-      ] };
+/** A column of links in the dark footer block. */
+function FootCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <footer className="torn-top">
-      <section id="join" aria-labelledby="join-title" className="scroll-mt-20 mx-auto max-w-[90rem] px-5 pb-12 pt-20 sm:px-8 lg:px-16">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
-          <div>
-            <h2 id="join-title" className="text-[clamp(2.1rem,3.8vw,3.4rem)] font-[900] text-navy">{join.title}</h2>
-            <p className="hand mt-2 text-[1.3rem] text-orange-ink">{join.sub}</p>
-          </div>
-          <ul className="grid gap-3 sm:grid-cols-3">
-            {join.items.map(({ Icon, label }) => (
-              <li key={label} className="flex items-center gap-3 rounded-md border-2 border-dashed border-navy/25 px-4 py-4 text-[1.02rem] font-semibold text-navy-soft">
-                <Icon size={22} className="shrink-0 text-teal" aria-hidden />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+    <div>
+      <h3 className="text-[0.8rem] font-semibold tracking-[0.04em] text-sheet/50">{title}</h3>
+      {/* below the desktop grid the links pair up, so a column is four rows and not eight */}
+      <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2.5 text-[0.95rem] lg:grid-cols-1 lg:gap-y-2">{children}</ul>
+    </div>
+  );
+}
 
-      <Image src="/art/footer-skyline.webp" alt="" width={1600} height={420} sizes="100vw" className="h-auto w-full opacity-95 mix-blend-multiply" aria-hidden />
+function FootLink({ to, label }: { to: string; label: string }) {
+  return (
+    <li>
+      <Link className="text-sheet/85 no-underline transition-colors hover:text-orange" href={to}>
+        {label}
+      </Link>
+    </li>
+  );
+}
 
-      <div className="bg-navy text-sheet/80">
-        <div className="mx-auto grid max-w-[90rem] gap-8 px-5 py-12 sm:px-8 md:grid-cols-[1fr_auto] lg:px-16">
-          <div>
-            <img
-              src={`/brand/Somprity-${lang}-Reverse.svg`}
-              alt={lang === "bn" ? "সম্প্রীতি" : "Somprity"}
-              className="h-9 w-auto"
-            />
-            <p className="hand mt-3 text-[1.25rem] text-orange">{d.footer.tagline}</p>
-            <p className="mt-4 text-[0.95rem]">{d.footer.built}</p>
+export function SiteFooter({ lang, d }: { lang: Locale; d: Dict }) {
+  const bn = lang === "bn";
+  const f = d.footer;
+  // Mirrors the header nav, which mirrors the homepage.
+  const sections = [
+    { label: d.nav.watch, to: href(lang, "/incidents") },
+    { label: d.sections.factCheck, to: href(lang, "/fact-checks") },
+    { label: d.sections.opinion, to: href(lang, "/opinion") },
+    { label: d.nav.facts, to: href(lang, "/faith-facts") },
+    { label: d.sections.video, to: href(lang, "/videos") },
+    { label: d.sections.articles, to: href(lang, "/articles") },
+    { label: d.nav.resources, to: href(lang, "/resources") },
+    { label: d.nav.campaigns, to: href(lang, "/campaigns") },
+  ];
+
+  const participate = [
+    { label: f.tip, to: href(lang, "/contact") },
+    { label: f.reel, to: href(lang, "/contact") },
+    { label: f.volunteer, to: href(lang, "/contact") },
+    { label: f.quiz, to: `${href(lang, "/campaigns")}#quiz` },
+  ];
+
+  const org = [
+    { label: f.about, to: href(lang, "/about") },
+    { label: f.team, to: `${href(lang, "/about")}#team` },
+    { label: f.methodology, to: href(lang, "/methodology") },
+    { label: f.privacy, to: href(lang, "/privacy") },
+    { label: f.contact, to: href(lang, "/contact") },
+  ];
+
+  // No handles published yet, so these are labels rather than dead links.
+  const social = ["FB", "IG", "YT", "TT"];
+
+  return (
+    <footer className="border-t border-rule">
+      <div className="bg-navy-deep text-sheet/80">
+        <div className="khata-pad mx-auto max-w-[80rem] py-9">
+          <div className="grid gap-y-7 lg:grid-cols-24 lg:gap-8">
+            {/* brand */}
+            <div className="lg:col-span-7">
+              <img src={`/brand/Somprity-${lang}-Reverse.svg`} alt={bn ? "সম্প্রীতি" : "Somprity"} className="h-9 w-auto" />
+              <p className="mt-3 max-w-[30ch] text-[0.95rem] leading-[1.6] text-sheet/75">{f.tagline}</p>
+              <p className="mt-1 text-[0.95rem] text-sheet/55">{f.built}</p>
+              <ul aria-label={f.follow} className="mt-5 flex gap-2.5">
+                {social.map((s) => (
+                  <li
+                    key={s}
+                    className="grid size-9 place-items-center rounded-full border border-sheet/25 text-[0.78rem] font-medium text-sheet/70"
+                  >
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <nav aria-label={f.sections} className="lg:col-span-4">
+              <FootCol title={f.sections}>
+                {sections.map((s) => (
+                  <FootLink key={s.label} to={s.to} label={s.label} />
+                ))}
+              </FootCol>
+            </nav>
+
+            <nav aria-label={f.participate} className="lg:col-span-4">
+              <FootCol title={f.participate}>
+                {participate.map((s) => (
+                  <FootLink key={s.label} to={s.to} label={s.label} />
+                ))}
+              </FootCol>
+            </nav>
+
+            <nav aria-label={f.org} className="lg:col-span-4">
+              <FootCol title={f.org}>
+                {org.map((s) => (
+                  <FootLink key={s.label} to={s.to} label={s.label} />
+                ))}
+              </FootCol>
+            </nav>
+
+            {/* newsletter: shown as designed, but there is nowhere to send it yet */}
+            <div className="lg:col-span-5">
+              <h3 className="text-[0.8rem] font-semibold tracking-[0.04em] text-sheet/50">{f.newsletter}</h3>
+              <p className="mt-3 max-w-[32ch] text-[0.95rem] leading-[1.6] text-sheet/75">{f.newsletterSub}</p>
+              <div className="mt-3 flex max-w-[22rem] items-stretch rounded-[3px] border border-sheet/25">
+                <input
+                  type="email"
+                  disabled
+                  placeholder={f.email}
+                  aria-label={f.email}
+                  className="w-full bg-transparent px-3 py-2 text-[0.92rem] text-sheet outline-none placeholder:text-sheet/40 disabled:cursor-not-allowed"
+                />
+                <span className="shrink-0 bg-orange px-4 py-2 text-[0.9rem] font-medium text-sheet opacity-80">{f.send}</span>
+              </div>
+              <p className="mt-2 text-[0.8rem] text-sheet/45">{f.soon}</p>
+            </div>
           </div>
-          <nav aria-label={d.footer.links}>
-            <ul className="grid grid-cols-2 gap-x-10 gap-y-2 text-[1rem]">
-              <li><Link className="text-sheet/85 no-underline hover:text-orange" href={`${home}#map`}>{d.nav.incidents}</Link></li>
-              <li><Link className="text-sheet/85 no-underline hover:text-orange" href={href(lang, "/faith-facts")}>{d.nav.facts}</Link></li>
-              <li><Link className="text-sheet/85 no-underline hover:text-orange" href={href(lang, "/resources")}>{d.nav.resources}</Link></li>
-              <li><Link className="text-sheet/85 no-underline hover:text-orange" href={href(lang, "/campaigns")}>{d.nav.campaigns}</Link></li>
-              <li><Link className="text-sheet/85 no-underline hover:text-orange" href={`${home}#team`}>{lang === "bn" ? "আমাদের টিম" : "Our team"}</Link></li>
-              <li><Link className="text-sheet/85 no-underline hover:text-orange" href={`${home}#join`}>{d.nav.join}</Link></li>
-            </ul>
-          </nav>
-          <p className="border-t border-sheet/15 pt-5 text-[0.85rem] md:col-span-2">
-            © {numberFmt(lang).format(2026).replace(/[,٬]/g, "")} {d.footer.rights} · somprity.org
-          </p>
+
+          <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-sheet/15 pt-5 text-[0.82rem] text-sheet/55">
+            <p>
+              © {numberFmt(lang).format(2026).replace(/[,٬]/g, "")} {f.rights} · {f.sample}
+            </p>
+            <p>{f.mapCredit}</p>
+          </div>
         </div>
       </div>
     </footer>

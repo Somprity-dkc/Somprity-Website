@@ -1,22 +1,24 @@
 @import "tailwindcss";
 
-/* "One baseline": a multi-script type specimen. Five writing systems share one line.
-   Ground warm white, ink navy, teal + vermilion accents, gold for hairline guides only. */
+/* Flat light: plain ground, no paper texture. Near-black ink, teal/vermilion kept
+   for verification semantics only. Serif display + sans UI. */
 @theme {
-  --color-paper: #f6eddd;
-  --color-sheet: #fcfaf5;
-  --color-sheet-2: #efe8da;
-  --color-navy: #14213d;
-  --color-navy-soft: #43506b;
+  --color-paper: #f4f3f0;
+  --color-sheet: #ffffff;
+  --color-sheet-2: #e7e5e0;
+  --color-navy: #16181c;
+  --color-navy-soft: #6b6f76;
+  /* the dark surfaces (scrolled header capsule, footer) keep the original blue ink */
+  --color-navy-deep: #14213d;
   --color-teal: #0f6e64;
   --color-teal-deep: #0a4f48;
-  --color-teal-wash: #d6e7e2;
+  --color-teal-wash: #dfeae7;
   --color-orange: #c8553d;
   --color-orange-ink: #a8402b;
   --color-overprint: #9b2f22;
   --color-gold: #c89324;
-  --color-rule: rgb(20 33 61 / 0.14);
-  --color-guide: rgb(201 162 39 / 0.45);
+  --color-rule: rgb(0 0 0 / 0.12);
+  --color-guide: rgb(0 0 0 / 0.12);
   --color-tape: transparent;
 
   --font-display: var(--font-tiro), "Tiro Bangla", serif;
@@ -41,15 +43,6 @@
     font-size: 1.0625rem;
     line-height: 1.7;
     text-rendering: optimizeLegibility;
-  }
-  /* aged paper (from the deck's own artwork) behind the whole site; fixed so it never tiles or seams */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--color-paper) url("/art/paper.webp") center / cover no-repeat;
   }
   ::selection { background: var(--color-teal); color: var(--color-sheet); }
   :focus-visible { outline: 2.5px solid var(--color-orange); outline-offset: 3px; border-radius: 3px; }
@@ -79,8 +72,8 @@
   .polaroid {
     background: var(--color-sheet);
     padding: 0.45rem;
-    border-radius: 0.4rem;
-    box-shadow: 0 0 0 1px var(--color-rule), 0 18px 36px -24px rgb(20 33 61 / 0.45);
+    border-radius: 0.25rem;
+    box-shadow: 0 0 0 1px var(--color-rule);
     rotate: 0deg !important;
   }
 
@@ -89,13 +82,13 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.8rem 1.4rem 0.75rem;
-    border-radius: 999px;
+    border-radius: 3px;
     font-weight: 600;
     font-size: 1.05rem;
     line-height: 1.2;
     transition: transform 0.25s var(--ease-ink), box-shadow 0.25s var(--ease-ink), background-color 0.2s;
   }
-  .ink-btn-primary { background: var(--color-navy); color: var(--color-sheet); box-shadow: 0 10px 22px -12px rgb(20 33 61 / 0.8); }
+  .ink-btn-primary { background: var(--color-navy); color: var(--color-sheet); }
   .ink-btn-primary:hover { background: var(--color-teal-deep); transform: translateY(-1px); }
   .ink-btn-primary:active { transform: translateY(1px); }
   .ink-btn-ghost { color: var(--color-navy); box-shadow: inset 0 0 0 1.5px var(--color-navy); }
@@ -108,7 +101,7 @@
     gap: 0.35rem;
     padding: 0.15rem 0.65rem 0.1rem;
     border: 1.5px solid currentColor;
-    border-radius: 999px;
+    border-radius: 3px;
     font-weight: 700;
     letter-spacing: 0.01em;
     line-height: 1.5;
@@ -195,3 +188,7 @@
     linear-gradient(to right, transparent 0, black 14%);
   mask-composite: intersect;
 }
+
+/* home rail: the same ink map, scaled down and inert */
+.rail-map .district { cursor: default; }
+.rail-map .map-shadow { display: none; }

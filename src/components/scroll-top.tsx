@@ -31,7 +31,7 @@ export function ScrollTop({ label }: { label: string }) {
           whileHover={reduce ? undefined : { y: -2 }}
           whileTap={reduce ? undefined : { scale: 0.94 }}
           transition={{ type: "spring", stiffness: 380, damping: 26 }}
-          className="group fixed bottom-5 right-5 z-40 grid size-12 cursor-pointer place-items-center rounded-full border border-rule bg-sheet/95 text-navy shadow-[0_8px_24px_-10px_rgb(20_33_61/0.35)] backdrop-blur-sm transition-colors duration-200 hover:border-navy hover:bg-navy hover:text-sheet"
+          className="group fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-40 grid size-12 cursor-pointer place-items-center rounded-full border border-rule bg-sheet/95 text-navy shadow-[0_8px_24px_-10px_rgb(20_33_61/0.35)] backdrop-blur-sm transition-colors duration-200 hover:border-navy hover:bg-navy hover:text-sheet sm:bottom-5 sm:right-5"
         >
           <svg viewBox="0 0 48 48" className="pointer-events-none absolute inset-0 size-full -rotate-90" aria-hidden>
             <motion.circle

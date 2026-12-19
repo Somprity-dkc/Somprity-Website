@@ -19,7 +19,7 @@ export function Team({ d }: { d: Dict["team"] }) {
   const reduce = useReducedMotion();
 
   return (
-    <section id="team" aria-labelledby="team-title" className="scroll-mt-20 border-t border-rule py-14 lg:py-20">
+    <section id="team" aria-labelledby="team-title" className="scroll-mt-20 border-t border-rule py-5 lg:py-7">
       <div className="khata-pad mx-auto max-w-[80rem]">
         <BaselineHead id="team-title" title={d.title} sub={d.sub} theme="together" />
 

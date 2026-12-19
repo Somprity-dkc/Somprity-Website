@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { signOut } from "@/app/admin/actions";
+import type { Profile } from "@/lib/supabase/types";
+
+const NAV = [
+  { href: "/admin", label: "ড্যাশবোর্ড", exact: true },
+  { href: "/admin/incidents", label: "ঘটনা" },
+  { href: "/admin/fact-checks", label: "ফ্যাক্ট-চেক" },
+  { href: "/admin/posts", label: "লেখা ও ভিডিও" },
+  { href: "/admin/submissions", label: "ইনবক্স" },
+];
+
+export function AdminShell({
+  profile,
+  current,
+  title,
+  action,
+  children,
+}: {
+  profile: Profile;
+  current: string;
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <aside className="bg-navy-deep text-sheet/80 lg:min-h-dvh">
+        <div className="flex items-center justify-between px-5 py-4 lg:block">
+          <Link href="/admin" className="text-[1.05rem] font-semibold text-sheet no-underline">
+            সম্প্রীতি
+          </Link>
+          <p className="hidden text-[0.78rem] lg:mt-0.5 lg:block">অ্যাডমিন</p>
+        </div>
+
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:mt-3 lg:flex-col lg:overflow-visible">
+          {NAV.map((item) => {
+            const active = item.exact ? current === item.href : current.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`shrink-0 px-3 py-2 text-[0.92rem] no-underline transition-colors ${
+                  active ? "bg-sheet/15 text-sheet" : "hover:bg-sheet/10 hover:text-sheet"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <form action={signOut} className="hidden border-t border-sheet/15 px-3 py-4 lg:block">
+          <p className="px-3 pb-2 text-[0.82rem]">{profile.full_name}</p>
+          <button type="submit" className="px-3 py-1.5 text-[0.88rem] text-sheet/70 hover:text-orange">
+            সাইন আউট
+          </button>
+        </form>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-sheet px-5 py-4 lg:px-8">
+          <h1 className="text-[1.35rem] font-semibold">{title}</h1>
+          {action}
+        </header>
+        <main className="px-5 py-6 lg:px-8 lg:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}

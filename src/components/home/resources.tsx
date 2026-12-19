@@ -9,8 +9,8 @@ import { BaselineHead } from "@/components/script/baseline-head";
 export function Resources({ lang, d, posts }: { lang: Locale; d: Dict["resources"]; posts: Post[] }) {
   const nf = numberFmt(lang);
   return (
-    <section id="resources" aria-labelledby="res-title" className="scroll-mt-20 border-t border-rule py-20 lg:py-28">
-      <div className="khata-pad mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-start lg:gap-16">
+    <section id="resources" aria-labelledby="res-title" className="scroll-mt-20 border-t border-rule py-5 lg:py-7">
+      <div className="khata-pad mx-auto grid max-w-[80rem] gap-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-start lg:gap-10">
         <div>
           <BaselineHead id="res-title" title={d.title} sub={d.sub} theme="knowledge" />
           <span className="stamp mt-4 text-[0.8rem] text-orange-ink">{d.sampleTag}</span>

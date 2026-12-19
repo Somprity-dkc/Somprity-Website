@@ -7,7 +7,7 @@ import { debunks } from "@/data/samples";
 
 export function FaithFacts({ lang, d }: { lang: Locale; d: Dict["facts"] }) {
   return (
-    <section id="facts" aria-labelledby="facts-title" className="relative scroll-mt-16 border-t border-rule pt-20 lg:pt-28">
+    <section id="facts" aria-labelledby="facts-title" className="relative scroll-mt-16 border-t border-rule pt-7 lg:pt-8">
       <div className="mx-auto max-w-[80rem] px-5 sm:px-8 lg:px-12">
         <BaselineHead id="facts-title" title={d.title} sub={d.intent} theme="truth" />
       </div>

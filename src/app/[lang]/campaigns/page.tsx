@@ -10,7 +10,7 @@ export default async function CampaignsPage({ params }: PageProps<"/[lang]/campa
   const d = getDictionary(lang);
   return (
     <>
-      <Campaign d={d.campaign} />
+      <Campaign lang={lang} d={d.campaign} />
       <SpotFakeQuiz lang={lang} />
     </>
   );

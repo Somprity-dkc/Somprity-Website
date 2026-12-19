@@ -67,7 +67,7 @@ export function DebunkLedger({ lang, d, items }: { lang: Locale; d: L; items: De
   );
 
   return (
-    <div className="border-t border-rule py-16 lg:py-24">
+    <div className="border-t border-rule py-5 lg:py-7">
       <div className="khata-pad mx-auto max-w-[80rem]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -89,15 +89,17 @@ export function DebunkLedger({ lang, d, items }: { lang: Locale; d: L; items: De
                       type="button"
                       aria-pressed={on}
                       onClick={() => setFilter(on ? "all" : v)}
-                      className={`grid w-full grid-cols-[7.5rem_1fr_auto] items-center gap-3 border-b border-rule px-2 py-3 text-left transition-colors sm:grid-cols-[9rem_1fr_auto] ${
+                      className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-rule px-2 py-3 text-left transition-colors sm:grid-cols-[9rem_1fr_auto] sm:gap-y-0 ${
                         on ? "bg-sheet" : "hover:bg-sheet/60"
                       }`}
                     >
                       <span className="font-display text-[1.15rem] font-[800]" style={{ color: INK[v] }}>
                         {d.verdicts[v]}
                       </span>
-                      <Tally count={counts[v]} color={INK[v]} delay={r * 0.35} />
-                      <span className="font-display text-[1.6rem] font-[800] tabular-nums" style={{ color: INK[v] }}>
+                      <span className="col-span-2 order-3 sm:col-span-1 sm:order-none">
+                        <Tally count={counts[v]} color={INK[v]} delay={r * 0.35} />
+                      </span>
+                      <span className="order-2 font-display text-[1.6rem] font-[800] tabular-nums sm:order-none" style={{ color: INK[v] }}>
                         {nf.format(counts[v])}
                       </span>
                     </button>
@@ -187,7 +189,7 @@ function DebunkEntry({ it, lang, d, month, open, onToggle }: { it: Debunk; lang:
         </span>
         <motion.span
           key={open ? "press" : "rest"}
-          className="stamp row-span-2 self-center text-[0.85rem]"
+          className="stamp self-center text-[0.85rem] sm:row-span-2"
           style={{ color: INK[it.verdict] }}
           initial={open ? { scale: 1.7, rotate: 0, opacity: 0.4 } : false}
           animate={{ scale: 1, opacity: 0.95 }}
@@ -195,9 +197,9 @@ function DebunkEntry({ it, lang, d, month, open, onToggle }: { it: Debunk; lang:
         >
           {d.verdicts[it.verdict]}
         </motion.span>
-        <span className="flex items-center gap-2 text-[0.82rem] text-navy-soft/90">
-          {d.platforms[it.platform]} · {month}
-          <span className="ml-1 inline-flex items-center gap-1 font-semibold text-teal opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+        <span className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-navy-soft/90 sm:col-span-1 sm:flex-nowrap">
+          <span className="whitespace-nowrap">{d.platforms[it.platform]} · {month}</span>
+          <span className="ml-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-teal opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
             <BookOpen size={13} aria-hidden /> {d.open}
           </span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.35, ease }} className="ml-auto text-teal">

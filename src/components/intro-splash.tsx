@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Locale } from "@/lib/i18n";
 import { scriptClass, scriptWords } from "@/data/script-words";
 
-const DURATION_MS = 6400;
+const DURATION_MS = 3600;
 const MESSAGES = [
   { bn: "ভিন্ন ধর্ম, এক জীবন।", en: "Different faiths, shared lives." },
   { bn: "গুজব ছড়ায় অনলাইনে, ক্ষতি হয় পাড়ায়।", en: "Rumours spread online. Harm lands close to home." },
@@ -14,7 +14,7 @@ const MESSAGES = [
 
 /**
  * Editorial logo reveal splash playing on every page load/refresh using the silent H.264 brand videos (~290 KB).
- * Sequences three meaningful lines across the full 6.4s reveal before wiping up into the live Hero.
+ * Sequences three meaningful lines across a 3.6s reveal before wiping up into the page.
  * Skips under prefers-reduced-motion.
  */
 export function IntroSplash({ lang }: { lang: Locale }) {
@@ -32,10 +32,10 @@ export function IntroSplash({ lang }: { lang: Locale }) {
     document.documentElement.dataset.intro = "playing";
     setShow(true);
     setMsgIdx(0);
-    const t1 = window.setTimeout(() => setMsgIdx(1), 2200);
-    const t2 = window.setTimeout(() => setMsgIdx(2), 4300);
+    const t1 = window.setTimeout(() => setMsgIdx(1), 1200);
+    const t2 = window.setTimeout(() => setMsgIdx(2), 2400);
     // Safety fallback so splash never traps a visitor if video playback stalls.
-    const tEnd = window.setTimeout(dismiss, DURATION_MS + 1000);
+    const tEnd = window.setTimeout(dismiss, DURATION_MS + 400);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -57,14 +57,14 @@ export function IntroSplash({ lang }: { lang: Locale }) {
           aria-label={bn ? "সম্প্রীতি পরিচিতি" : "Somprity intro"}
           initial={{ clipPath: "inset(0 0 0% 0)" }}
           exit={{ clipPath: "inset(0 0 100% 0)" }}
-          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
           onClick={dismiss}
-          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#f6eddd] px-6 text-center"
+          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-paper px-6 text-center"
         >
           <motion.div
             initial={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -36 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="flex w-full max-w-[46rem] flex-col items-center"
           >
             {/* Brand reveal video */}
@@ -74,6 +74,10 @@ export function IntroSplash({ lang }: { lang: Locale }) {
               muted
               playsInline
               preload="auto"
+              onLoadedMetadata={(e) => {
+                // play the brand reveal faster so the splash never holds the page
+                e.currentTarget.playbackRate = 1.75;
+              }}
               onEnded={dismiss}
               onError={(e) => {
                 console.warn("Intro splash video failed to load", e);
@@ -92,7 +96,7 @@ export function IntroSplash({ lang }: { lang: Locale }) {
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 0.9 }}
-                transition={{ duration: 1.0, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.65, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               />
               <motion.path
                 d="M228 17 C270 17, 302 17, 346 17 Q366 17, 378 10 Q366 17, 378 24"
@@ -111,7 +115,7 @@ export function IntroSplash({ lang }: { lang: Locale }) {
                 fill="rgb(15 110 100 / 0.14)"
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
                 style={{ transformOrigin: "106px 17px" }}
               />
               <motion.path
@@ -128,17 +132,17 @@ export function IntroSplash({ lang }: { lang: Locale }) {
               <motion.g
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.7 }}
+                transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.4 }}
                 style={{ transformOrigin: "210px 17px" }}
               >
                 <circle cx="210" cy="7" r="3.2" fill="#c8553d" />
                 <circle cx="220" cy="17" r="3.2" fill="#0f6e64" />
                 <circle cx="210" cy="27" r="3.2" fill="#c89324" />
                 <circle cx="200" cy="17" r="3.2" fill="#14213d" />
-                <circle cx="210" cy="17" r="2" fill="#f6eddd" stroke="#c89324" strokeWidth="1" />
+                <circle cx="210" cy="17" r="2" fill="#f4f4f2" stroke="#c89324" strokeWidth="1" />
               </motion.g>
               {/* Delicate end pearls */}
-              <motion.circle cx="28" cy="17" r="2.2" fill="#14213d" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.15 }} />
+              <motion.circle cx="28" cy="17" r="2.2" fill="#14213d" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.7 }} />
               <motion.circle cx="392" cy="17" r="2.2" fill="#0f6e64" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.15 }} />
             </svg>
 
@@ -150,7 +154,7 @@ export function IntroSplash({ lang }: { lang: Locale }) {
                   initial={{ y: 24, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -24, opacity: 0 }}
-                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                   className={`font-display text-[clamp(1.85rem,4.5vw,3.1rem)] font-normal leading-[1.22] tracking-[-0.01em] ${
                     msgIdx === 2 ? "text-teal-deep" : "text-navy"
                   }`}
@@ -176,7 +180,7 @@ export function IntroSplash({ lang }: { lang: Locale }) {
             <motion.p
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 0.68, y: 0 }}
-              transition={{ duration: 0.85, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.6, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
               className="mt-7 flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-[clamp(1.05rem,1.9vw,1.35rem)] text-navy-soft"
               aria-hidden
             >
@@ -204,7 +208,7 @@ export function IntroSplash({ lang }: { lang: Locale }) {
               e.stopPropagation();
               dismiss();
             }}
-            className="fixed bottom-6 right-6 rounded-full border border-navy/20 bg-sheet/85 px-4 py-1.5 text-[0.85rem] font-semibold text-navy-soft backdrop-blur-sm transition-colors hover:border-navy hover:text-navy"
+            className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-5 rounded-[4px] border border-rule bg-sheet px-5 py-2 text-[0.85rem] font-semibold text-navy-soft backdrop-blur-sm transition-colors hover:border-navy hover:text-navy sm:bottom-6 sm:right-6 sm:px-4 sm:py-1.5"
           >
             {bn ? "এড়িয়ে যান" : "Skip"}
           </button>

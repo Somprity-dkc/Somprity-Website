@@ -23,7 +23,7 @@ export function Hero({ lang, d }: { lang: Locale; d: Dict }) {
   const desktop = getImageProps({ src: "/art/hero-people-bw.webp", alt: "", width: 1672, height: 941, sizes: "100vw", quality: 82 }).props;
   const mobile = getImageProps({ src: "/art/hero-people-bw-m.webp", alt: "", width: 972, height: 761, sizes: "100vw", quality: 82 }).props;
   return (
-    <section aria-labelledby="hero-title" className="relative -mt-16 flex h-svh min-h-[36rem] flex-col overflow-hidden pt-16 lg:-mt-[4.5rem] lg:block lg:min-h-[34rem] lg:pt-[4.5rem]">
+    <section aria-labelledby="hero-title" className="relative -mt-16 flex min-h-svh h-auto flex-col overflow-hidden pt-16 lg:-mt-[4.5rem] lg:block lg:h-svh lg:min-h-[34rem] lg:pt-[4.5rem]">
       <div className="absolute inset-0 hidden [container-type:size] lg:block" aria-hidden>
         {/* frame sized to the painting, anchored right, centred: never cropped, edges feathered on the picture itself */}
         <div className="hero-bleed absolute right-0 top-1/2 -translate-y-1/2 aspect-[1672/941] w-[min(100cqw,calc(100cqh*1672/941))]">
@@ -51,8 +51,8 @@ export function Hero({ lang, d }: { lang: Locale; d: Dict }) {
         </div>
       </div>
       {/* phone: the whole painting below the words, never cropped */}
-      <div className="relative mt-[clamp(1rem,3svh,2rem)] min-h-[7rem] flex-1 [container-type:size] lg:hidden">
-        <div className="hero-photo absolute bottom-0 left-1/2 aspect-[972/761] w-[min(100cqw,calc(100cqh*972/761))] -translate-x-1/2">
+      <div className="relative mt-auto pt-4 lg:hidden">
+        <div className="hero-photo mx-auto aspect-[972/761] w-full max-w-[26rem]">
           <picture className="block size-full">
             <source media="(max-width: 1023px)" srcSet={mobile.srcSet} sizes={mobile.sizes} />
             <img src={EMPTY} alt="" fetchPriority="high" decoding="async" className="size-full object-cover" />
@@ -66,7 +66,7 @@ export function Hero({ lang, d }: { lang: Locale; d: Dict }) {
 /** Second section: the living ink map, the site's centrepiece. */
 export function MapSection({ lang, d, incidents }: { lang: Locale; d: Dict; incidents: Incident[] }) {
   return (
-    <section id="map" aria-labelledby="map-title" className="scroll-mt-16 border-t border-rule py-16 lg:py-24">
+    <section id="map" aria-labelledby="map-title" className="scroll-mt-16 border-t border-rule py-5 lg:py-7">
       <div className="khata-pad mx-auto max-w-[80rem]">
         <div className="mb-10">
           <BaselineHead id="map-title" title={d.map.title} sub={d.map.sub} theme="together" />

@@ -1,15 +1,16 @@
 import { Clapperboard, Send, Smartphone } from "lucide-react";
 import type { Dict } from "@/i18n/dict";
+import { href, type Locale } from "@/lib/i18n";
 import { scriptClass, scriptWords } from "@/data/script-words";
 import { Filmstrip } from "@/components/home/filmstrip";
 
 const ICONS = [Clapperboard, Smartphone, Send];
 
 /** Navy "khata cover" spread: the campaign gets the one drenched surface on the page. */
-export function Campaign({ d }: { d: Dict["campaign"] }) {
+export function Campaign({ lang, d }: { lang: Locale; d: Dict["campaign"] }) {
   return (
-    <section id="campaigns" aria-labelledby="camp-title" className="relative scroll-mt-20 overflow-hidden bg-navy py-24 text-sheet lg:py-32">
-      <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-16">
+    <section id="campaigns" aria-labelledby="camp-title" className="relative scroll-mt-20 overflow-hidden bg-navy-deep py-10 text-sheet lg:py-12">
+      <div className="khata-pad mx-auto max-w-[80rem]">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center">
           <div>
             <h2 id="camp-title" className="settle text-[clamp(2.6rem,6vw,5.4rem)] leading-[1.05] text-orange">
@@ -38,7 +39,7 @@ export function Campaign({ d }: { d: Dict["campaign"] }) {
               <span className="stamp !border-[2px] text-[1rem] text-orange" style={{ mixBlendMode: "normal", rotate: "-3deg" }}>
                 {d.soon}
               </span>
-              <a href="#join" className="ink-btn bg-orange text-navy hover:bg-[#ec7a43]">
+              <a href={href(lang, "/contact")} className="ink-btn bg-orange text-navy hover:bg-[#ec7a43]">
                 {d.cta}
               </a>
             </div>

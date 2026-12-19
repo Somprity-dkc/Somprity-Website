@@ -328,3 +328,120 @@ export const debunks: Debunk[] = [
     claim_bn: "এক এলাকায় ঈদের জামাতে বাধা দেওয়া হয়েছে", claim_en: "Eid prayers blocked in an area",
     finding_bn: "কোনো বাধা দেওয়া হয়নি; প্রতিকূল আবহাওয়ার কারণে জামাতের স্থান পরিবর্তন করা হয়েছিল।", finding_en: "Venue moved due to weather, not blocked.", isSample: true },
 ];
+
+// ---- Opinion columns (মতামত). Sample copy, not real bylines. ----
+export type Opinion = {
+  slug: string;
+  author_bn: string;
+  author_en: string;
+  role_bn: string;
+  role_en: string;
+  portrait: string;
+  art: string;
+  title_bn: string;
+  title_en: string;
+  dek_bn: string;
+  dek_en: string;
+  isSample: true;
+};
+
+export const opinions: Opinion[] = [
+  {
+    slug: "rumour-costs-a-neighbourhood",
+    author_bn: "ফাহিম হোসেন",
+    author_en: "Fahim Hossen",
+    role_bn: "সাংবাদিক",
+    role_en: "Journalist",
+    portrait: "/team/fahim.webp",
+    art: "/art/community-board.webp",
+    title_bn: "একটি গুজবের দাম দেয় গোটা পাড়া",
+    title_en: "A whole neighbourhood pays for one rumour",
+    dek_bn: "পোস্টটি মুছে ফেলা যায়, কিন্তু যে অবিশ্বাস তৈরি হয় তা থেকে যায় বহুদিন।",
+    dek_en: "The post can be deleted. The distrust it leaves behind cannot.",
+    isSample: true,
+  },
+  {
+    slug: "verification-is-civic-work",
+    author_bn: "জোবায়ের আহমাদ",
+    author_en: "Jobair Ahmad",
+    role_bn: "ওসিন্ট গবেষক",
+    role_en: "OSINT researcher",
+    portrait: "/team/jobair.webp",
+    art: "/art/community-books.webp",
+    title_bn: "যাচাই করা কোনো কারিগরি কাজ নয়, এটি নাগরিক দায়িত্ব",
+    title_en: "Verification is not a technical chore, it is civic duty",
+    dek_bn: "শেয়ার বোতামে চাপ দেওয়ার আগে ত্রিশ সেকেন্ড থামলে অনেক ক্ষতি এড়ানো যায়।",
+    dek_en: "Thirty seconds before the share button prevents a great deal of harm.",
+    isSample: true,
+  },
+  {
+    slug: "what-leaders-owe-their-ward",
+    author_bn: "আলিফ নুসরাতুন নাহার",
+    author_en: "Alif Nusratun Naher",
+    role_bn: "গবেষণা ও ডকুমেন্টেশন",
+    role_en: "Research & documentation",
+    portrait: "/team/alif.webp",
+    art: "/art/youth-table.webp",
+    title_bn: "স্থানীয় নেতৃত্ব যা করতে পারেন, আর যা করেন না",
+    title_en: "What local leaders can do, and usually do not",
+    dek_bn: "উত্তেজনার প্রথম ঘণ্টাটিই সবচেয়ে গুরুত্বপূর্ণ—তখনই যৌথ বিবৃতি কাজে আসে।",
+    dek_en: "The first hour decides everything. That is when a joint statement works.",
+    isSample: true,
+  },
+];
+
+// ---- Video: external embeds only (never self-hosted, see PLAN). ----
+export type Video = {
+  slug: string;
+  platform: Platform;
+  url: string;
+  thumb: string;
+  seconds: number;
+  title_bn: string;
+  title_en: string;
+  isSample: true;
+};
+
+export const videos: Video[] = [
+  { slug: "v-90-sec-harmony", platform: "youtube", url: "#", thumb: "/art/reel-youth.webp", seconds: 90,
+    title_bn: "৯০ সেকেন্ডে সম্প্রীতি: তরুণদের রিল প্রতিযোগিতা", title_en: "Harmony in 90 seconds: the youth reel contest", isSample: true },
+  { slug: "v-neighbours", platform: "facebook", url: "#", thumb: "/art/reel-neighbours.webp", seconds: 74,
+    title_bn: "পাশের বাড়ির মানুষটিকে চেনেন তো?", title_en: "Do you know the person next door?", isSample: true },
+  { slug: "v-river", platform: "tiktok", url: "#", thumb: "/art/reel-river.webp", seconds: 62,
+    title_bn: "নদীর দুই পাড়, এক উৎসব", title_en: "Two banks of one river, one festival", isSample: true },
+  { slug: "v-story", platform: "youtube", url: "#", thumb: "/art/reel-story.webp", seconds: 88,
+    title_bn: "যে গল্পটি গুজব থামিয়ে দিয়েছিল", title_en: "The story that stopped a rumour", isSample: true },
+];
+
+// ---- Article body: sample prose used until the DB lands. ----
+export type Block =
+  | { t: "p"; bn: string; en: string }
+  | { t: "h2"; bn: string; en: string }
+  | { t: "quote"; bn: string; en: string }
+  | { t: "list"; bn: string[]; en: string[] }
+  | { t: "figure"; src: string; bn: string; en: string };
+
+export const sampleBody: Block[] = [
+  { t: "p",
+    bn: "একটি পুরোনো ভিডিও নতুন দাবিসহ ছড়িয়ে পড়ার পর কয়েক ঘণ্টার মধ্যেই এলাকায় উত্তেজনা তৈরি হয়। ভিডিওটি আদৌ কোথায় ও কবে ধারণ করা হয়েছিল, সেই প্রশ্নটি কেউ করেনি।",
+    en: "An old video resurfaced with a new caption, and within hours a neighbourhood was on edge. Nobody had asked the first question: where and when was this filmed?" },
+  { t: "p",
+    bn: "রিভার্স ইমেজ সার্চে দেখা যায়, একই দৃশ্য তিন বছর আগে ভিন্ন একটি দেশের সংবাদ প্রতিবেদনে প্রকাশিত হয়েছিল। অর্থাৎ দাবিটি ভিত্তিহীন।",
+    en: "A reverse image search placed the same footage in a news report from another country three years earlier. The claim had no basis." },
+  { t: "h2", bn: "যেভাবে যাচাই করা হলো", en: "How we checked it" },
+  { t: "list",
+    bn: ["ভিডিওর কয়েকটি ফ্রেম আলাদা করে রিভার্স সার্চ করা হয়", "প্রথম প্রকাশের তারিখ ও প্রকাশকের নাম মিলিয়ে দেখা হয়", "স্থানীয় সাংবাদিক ও প্রশাসনের সঙ্গে কথা বলা হয়"],
+    en: ["Individual frames were pulled out and reverse-searched", "First publication date and publisher were matched", "Local reporters and the administration were contacted"] },
+  { t: "quote",
+    bn: "গুজব থামাতে সবচেয়ে বড় ভূমিকা রাখে প্রথম ঘণ্টাটি। তখনই যদি দুই পক্ষের নেতারা একসঙ্গে দাঁড়ান, পরিস্থিতি আর বাড়ে না।",
+    en: "The first hour decides everything. If leaders from both sides stand together then, it does not grow." },
+  { t: "figure", src: "/art/community-board.webp",
+    bn: "নমুনা চিত্র: এলাকার নোটিশ বোর্ডে যৌথ বিবৃতি।", en: "Sample illustration: a joint statement on the local notice board." },
+  { t: "h2", bn: "এরপর কী", en: "What happens next" },
+  { t: "p",
+    bn: "মসজিদ ও মন্দির কমিটির নেতারা যৌথ বিবৃতি দিয়ে শান্তি বজায় রাখার আহ্বান জানান। পরদিন সকালে এলাকা স্বাভাবিক হয়ে আসে।",
+    en: "Mosque and temple committee leaders issued a joint statement calling for calm. By the next morning the area had settled." },
+  { t: "p",
+    bn: "যাচাই করা কঠিন কাজ নয়। শেয়ার করার আগে ত্রিশ সেকেন্ড থামাই যথেষ্ট—আর সেই ত্রিশ সেকেন্ডই একটি পাড়াকে বাঁচিয়ে দিতে পারে।",
+    en: "Checking is not hard work. Thirty seconds before you share is enough, and those thirty seconds can spare a neighbourhood." },
+];

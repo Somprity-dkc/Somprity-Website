@@ -456,7 +456,7 @@ export function InkMap({
               );
             })}
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-start">
             {!listView && (
               <div role="group" aria-label={lang === "bn" ? "মানচিত্রের ধরন" : "Map display mode"} className="inline-flex rounded-full border border-rule bg-sheet p-0.5 text-[0.84rem]">
                 <button
@@ -543,7 +543,7 @@ export function InkMap({
                   transition={dragging ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 18, mass: 0.9 }}
                   onAnimationStart={() => { if (!dragging) setZooming(true); }}
                   onAnimationComplete={() => setZooming(false)}
-                  className={`ink-map ${isHarmony ? "harmony-map" : ""} block h-auto w-full select-none ${division ? "cursor-grab touch-none active:cursor-grabbing" : "touch-manipulation"}`}
+                  className={`ink-map ${isHarmony ? "harmony-map" : ""} block h-auto w-full select-none ${division ? "cursor-grab touch-pan-y active:cursor-grabbing lg:touch-none" : "touch-manipulation"}`}
                   data-zooming={zooming ? "1" : undefined}
                   data-zoomed={division ? "1" : undefined}
                   onPointerDown={onMapPointerDown}
@@ -879,7 +879,7 @@ export function InkMap({
                 </motion.svg>
 
                 {/* hover label */}
-                <div aria-live="polite" className="pointer-events-none absolute left-1 top-1 min-h-8">
+                <div aria-live="polite" className="pointer-events-none absolute left-1 top-1 min-h-8 max-w-[55%] sm:max-w-[65%] lg:max-w-none">
                   <AnimatePresence mode="wait">
                     {hovered && (
                       <motion.p key={hovered.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="hand rounded bg-sheet/90 px-2.5 py-0.5 text-[1.1rem] text-navy shadow-sm">
@@ -892,7 +892,7 @@ export function InkMap({
                 </div>
 
                 {(division || districtFocus) && (
-                  <div className="absolute right-0 top-1 flex items-center gap-1.5 lg:right-2">
+                  <div className="absolute right-0 top-1 z-10 flex items-center gap-1.5 lg:right-2">
                     {districtFocus && (
                       <button
                         type="button"
@@ -1219,7 +1219,9 @@ export function InkMap({
               <label htmlFor="timeline" className="flex items-baseline justify-between gap-2 text-[0.95rem]">
                 <span className="font-semibold">{d.timeline}</span>
                 <span className="hand text-[1.08rem] text-orange-ink">
-                  {mf.format(asDate(months[monthIdx]))} {d.until}
+                  {lang === "bn"
+                    ? `${mf.format(asDate(months[monthIdx]))} ${d.until}`
+                    : `${d.until.charAt(0).toUpperCase()}${d.until.slice(1)} ${mf.format(asDate(months[monthIdx]))}`}
                 </span>
               </label>
               {/* monthly incident density spark-bars */}

@@ -97,7 +97,7 @@ export function SpotFakeQuiz({ lang }: { lang: Locale }) {
   };
 
   return (
-    <section id="quiz" aria-labelledby="quiz-title" className="scroll-mt-20 border-t border-rule py-20 lg:py-28">
+    <section id="quiz" aria-labelledby="quiz-title" className="scroll-mt-20 border-t border-rule py-5 lg:py-7">
       <div className="khata-pad mx-auto max-w-[70rem]">
         <BaselineHead
           id="quiz-title"

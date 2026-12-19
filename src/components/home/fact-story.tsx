@@ -49,7 +49,7 @@ export function FactStory({ lang, d }: { lang: Locale; d: D }) {
           {/* progress rail */}
           <span className="absolute bottom-[20vh] left-[1.15rem] top-[22vh] hidden w-[2px] bg-rule lg:block" aria-hidden />
           {d.steps.map((s, i) => (
-            <li key={s.title} ref={(el) => { refs.current[i] = el; }} data-step={i} className="relative flex min-h-[auto] flex-col justify-center py-10 lg:min-h-[78vh] lg:py-0">
+            <li key={s.title} ref={(el) => { refs.current[i] = el; }} data-step={i} className="relative flex min-h-[auto] flex-col justify-center py-7 lg:min-h-[78vh] lg:py-0">
               <div className="flex gap-5">
                 <span
                   className={`relative z-10 grid size-10 shrink-0 place-items-center rounded-full font-display text-[1.15rem] font-[800] transition-colors duration-500 ${
@@ -76,12 +76,21 @@ export function FactStory({ lang, d }: { lang: Locale; d: D }) {
                   </figure>
                 </div>
               </div>
-              <div className="mt-8 lg:hidden">
-                <Stage step={step >= i ? i : Math.max(i - 1, 0)} lang={lang} d={d} />
+              <div className="mt-5 lg:hidden">
+                <Stage step={i} lang={lang} d={d} />
               </div>
             </li>
           ))}
         </ol>
+
+        {/* mobile sample & CTA footer */}
+        <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[0.9rem] text-navy-soft lg:hidden">
+          <span className="hand text-[1.05rem] text-orange-ink">{d.sampleTag}</span>
+          <span className="inline-flex items-center gap-2 font-semibold">
+            {d.cta}
+            <span className="stamp !border-[1.5px] text-[0.75rem] text-orange-ink">{d.soon}</span>
+          </span>
+        </p>
 
         {/* sticky stage (desktop) */}
         <div className="hidden lg:block">
@@ -112,10 +121,10 @@ const POST_POSE = [
 
 function Stage({ step, lang, d }: { step: number; lang: Locale; d: D }) {
   return (
-    <div className="khata relative aspect-[5/5.4] w-full overflow-hidden rounded-xl bg-sheet/35 shadow-[inset_0_0_0_1px_rgb(28_47_90/0.08)] [--margin-x:2.2rem]" aria-hidden>
+    <div className="khata relative overflow-hidden rounded-xl bg-sheet/35 p-3.5 shadow-[inset_0_0_0_1px_rgb(28_47_90/0.08)] [--margin-x:2.2rem] sm:aspect-[5/5.4] sm:p-0" aria-hidden>
       {/* the viral post */}
       <motion.div
-        className="absolute left-[14%] top-[8%] w-[72%]"
+        className="relative mx-auto w-[94%] max-sm:!transform-none sm:absolute sm:left-[14%] sm:top-[8%] sm:mx-0 sm:w-[72%]"
         animate={POST_POSE[step]}
         transition={{ duration: 0.9, ease }}
         style={{ transformOrigin: "50% 50%" }}
@@ -129,7 +138,7 @@ function Stage({ step, lang, d }: { step: number; lang: Locale; d: D }) {
           <>
             <motion.div
               key="lens"
-              className="pointer-events-none absolute left-[22%] top-[30%] z-20"
+              className="pointer-events-none absolute left-[22%] top-[30%] z-20 hidden sm:block"
               initial={{ opacity: 0, x: 0, y: 0 }}
               animate={{ opacity: 1, x: [0, 140, 60, 110], y: [0, 10, 50, 30] }}
               exit={{ opacity: 0 }}
@@ -142,7 +151,7 @@ function Stage({ step, lang, d }: { step: number; lang: Locale; d: D }) {
             </motion.div>
             <motion.div
               key="evidence"
-              className="polaroid absolute bottom-[6%] right-[4%] z-20 w-[52%] !border !border-navy/20 !bg-paper !p-3 !shadow-[0_20px_40px_-14px_rgb(20_33_61/0.48)]"
+              className="polaroid relative z-20 mt-4 w-full !border !border-navy/20 !bg-paper !p-3 !shadow-[0_20px_40px_-14px_rgb(20_33_61/0.48)] sm:absolute sm:bottom-[6%] sm:right-[4%] sm:mt-0 sm:w-[52%]"
               initial={{ opacity: 0, x: 60, rotate: 8 }}
               animate={{ opacity: 1, x: 0, rotate: 3 }}
               exit={{ opacity: 0, x: 40 }}
@@ -177,7 +186,7 @@ function Stage({ step, lang, d }: { step: number; lang: Locale; d: D }) {
         {step === 2 && (
           <motion.div
             key="context"
-            className="absolute right-[5%] top-[18%] z-20 w-[56%] rounded-md border border-navy/20 bg-paper p-4 shadow-[0_20px_40px_-14px_rgb(20_33_61/0.48)]"
+            className="relative z-20 mt-4 w-full rounded-md border border-navy/20 bg-paper p-4 shadow-[0_20px_40px_-14px_rgb(20_33_61/0.48)] sm:absolute sm:right-[5%] sm:top-[18%] sm:mt-0 sm:w-[56%]"
             initial={{ opacity: 0, y: 40, rotate: 6 }}
             animate={{ opacity: 1, y: 0, rotate: 2 }}
             exit={{ opacity: 0, y: 30 }}
@@ -201,28 +210,31 @@ function Stage({ step, lang, d }: { step: number; lang: Locale; d: D }) {
 
       {/* step 3: four faith voices around the post */}
       <AnimatePresence>
-        {step === 3 &&
-          d.perspectives.map((p, i) => {
-            const pos = [
-              "left-[3%] top-[4%]",
-              "right-[3%] top-[8%]",
-              "left-[4%] bottom-[5%]",
-              "right-[3%] bottom-[3%]",
-            ][i];
-            const tilt = [-4, 3, 2, -3][i];
-            return (
-              <motion.div
-                key={p.faith}
-                className={`absolute z-20 w-[43%] drop-shadow-[0_12px_18px_rgb(28_47_90/.35)] ${pos}`}
-                initial={{ opacity: 0, scale: 0.8, rotate: 0 }}
-                animate={{ opacity: 1, scale: 1, rotate: tilt }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.3 + i * 0.15 }}
-              >
-                <ScriptureLeaf faith={FAITHS[i]} label={p.faith} text={p.text} refText={p.ref} compact />
-              </motion.div>
-            );
-          })}
+        {step === 3 && (
+          <div className="relative z-20 mt-4 grid grid-cols-2 gap-2.5 sm:contents">
+            {d.perspectives.map((p, i) => {
+              const pos = [
+                "sm:left-[3%] sm:top-[4%]",
+                "sm:right-[3%] sm:top-[8%]",
+                "sm:left-[4%] sm:bottom-[5%]",
+                "sm:right-[3%] sm:bottom-[3%]",
+              ][i];
+              const tilt = [-4, 3, 2, -3][i];
+              return (
+                <motion.div
+                  key={p.faith}
+                  className={`relative z-20 drop-shadow-[0_12px_18px_rgb(28_47_90/.35)] sm:absolute sm:w-[43%] ${pos}`}
+                  initial={{ opacity: 0, scale: 0.8, rotate: 0 }}
+                  animate={{ opacity: 1, scale: 1, rotate: tilt }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.3 + i * 0.15 }}
+                >
+                  <ScriptureLeaf faith={FAITHS[i]} label={p.faith} text={p.text} refText={p.ref} compact />
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </AnimatePresence>
     </div>
   );
