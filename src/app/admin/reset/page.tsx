@@ -16,6 +16,9 @@ export const instant = false;
  * one arrives depends on the project's email template, and a reset that only
  * works on one of them is a reset that silently fails for everybody else.
  *
+ * Invitations from /admin/team land here too: a new member setting their first
+ * password is the same page, so no password is ever typed by anyone else.
+ *
  * src/proxy.ts lets this page through without a session on purpose: the
  * session is what the page is here to create.
  */
@@ -35,12 +38,16 @@ export default async function ResetPage({ searchParams }: PageProps<"/admin/rese
 
   const code = typeof sp.code === "string" ? sp.code : null;
   const tokenHash = typeof sp.token_hash === "string" ? sp.token_hash : null;
+  // An invite link and a reset link land here alike — the first password and a
+  // replacement are the same act — but they carry different OTP types, and the
+  // wrong one is rejected.
+  const otpType = sp.type === "invite" ? "invite" : "recovery";
 
   const supabase = await createClient();
   if (code) {
     await supabase.auth.exchangeCodeForSession(code);
   } else if (tokenHash) {
-    await supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash });
+    await supabase.auth.verifyOtp({ type: otpType, token_hash: tokenHash });
   }
 
   // Already signed in is fine — this is also how an editor changes their own

@@ -13,6 +13,8 @@ export type Profile = {
   id: string;
   full_name: string;
   role: Role;
+  /** The owner account: triggers in the database refuse to delete or demote it. */
+  is_protected?: boolean;
   created_at: string;
 };
 

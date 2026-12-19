@@ -28,6 +28,9 @@ const TOOLS = [
   { href: "/admin/media", label: "মিডিয়া" },
 ];
 
+// Only an admin may add or remove people, so only an admin is shown the door.
+const ADMIN_TOOLS = [{ href: "/admin/team", label: "টিম" }];
+
 function NavLink({
   item,
   current,
@@ -81,6 +84,10 @@ export function AdminShell({
           {TOOLS.map((item) => (
             <NavLink key={item.href} item={item} current={current} />
           ))}
+
+          {profile.role === "admin"
+            ? ADMIN_TOOLS.map((item) => <NavLink key={item.href} item={item} current={current} />)
+            : null}
         </nav>
 
         <form action={signOut} className="hidden border-t border-sheet/15 px-3 py-4 lg:block">
