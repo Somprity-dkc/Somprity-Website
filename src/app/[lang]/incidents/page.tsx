@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { hasLocale, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dict";
+import { pageMeta } from "@/lib/seo";
 import { getHarmonyStories, getIncidents } from "@/lib/data";
 import { MapLayerSwitch } from "@/components/map/map-layer-switch";
 import { MapLayers } from "@/components/map/map-layers";
@@ -10,8 +11,8 @@ import { MapLayers } from "@/components/map/map-layers";
 export async function generateMetadata({ params }: PageProps<"/[lang]/incidents">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const d = getDictionary(lang);
-  return { title: `${d.front.watch} | ${d.map.title}`, description: d.map.sub };
+  const { seo } = getDictionary(lang);
+  return pageMeta({ lang, path: "/incidents", title: seo.incidents.title, description: seo.incidents.description });
 }
 
 /** Incident Watch: the living ink map on a page of its own. */

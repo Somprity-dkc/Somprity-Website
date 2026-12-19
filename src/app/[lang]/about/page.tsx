@@ -5,12 +5,13 @@ import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { hasLocale, href, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dict";
+import { pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const d = getDictionary(lang);
-  return { title: d.pages.about.title, description: d.pages.about.lede };
+  return pageMeta({ lang, path: "/about", title: d.seo.about.title, description: d.seo.about.description });
 }
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {

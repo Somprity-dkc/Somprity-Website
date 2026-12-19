@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Play } from "lucide-react";
 import { hasLocale, href, t, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dict";
+import { pageMeta } from "@/lib/seo";
 import { getVideos } from "@/lib/data";
 import { secsLabel } from "@/components/home/video-list";
 
@@ -21,7 +22,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/videos/[sl
   const { lang, slug } = await params;
   const v = videos.find((x) => x.slug === slug);
   if (!hasLocale(lang) || !v) return {};
-  return { title: lang === "bn" ? v.title_bn : v.title_en };
+  return pageMeta({
+    lang,
+    path: `/videos/${v.slug}`,
+    title: lang === "bn" ? v.title_bn : v.title_en,
+    description: getDictionary(lang).seo.videos.description,
+    image: v.thumb,
+    type: "article",
+  });
 }
 
 export default async function VideoDetail({ params }: PageProps<"/[lang]/videos/[slug]">) {

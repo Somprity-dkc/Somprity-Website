@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { hasLocale, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dict";
+import { ArticleLd, BreadcrumbLd } from "@/components/json-ld";
+import { pageMeta, SITE_NAME } from "@/lib/seo";
 import { sampleBody } from "@/data/samples";
 import { getPosts } from "@/lib/data";
 import { ArticlePage, type ArticleMeta } from "@/components/article/article-page";
@@ -16,7 +18,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/articles/[
   const { lang, slug } = await params;
   const post = posts.find((p) => p.slug === slug);
   if (!hasLocale(lang) || !post) return {};
-  return { title: lang === "bn" ? post.title_bn : post.title_en };
+  return pageMeta({
+    lang,
+    path: `/articles/${post.slug}`,
+    title: lang === "bn" ? post.title_bn : post.title_en,
+    description: lang === "bn" ? post.kind_bn : post.kind_en,
+    type: "article",
+  });
 }
 
 export default async function ArticleDetail({ params }: PageProps<"/[lang]/articles/[slug]">) {
@@ -54,5 +62,26 @@ export default async function ArticleDetail({ params }: PageProps<"/[lang]/artic
     },
   };
 
-  return <ArticlePage lang={lang as Locale} d={d} meta={meta} body={sampleBody} readNext={posts.filter((p) => p.slug !== slug)} />;
+  return (
+    <>
+      <ArticleLd
+        lang={lang as Locale}
+        path={`/articles/${post.slug}`}
+        headline={bn ? post.title_bn : post.title_en}
+        description={meta.standfirst}
+        image={meta.hero}
+        author={meta.author}
+        section={d.sections.articles}
+      />
+      <BreadcrumbLd
+        lang={lang as Locale}
+        trail={[
+          { name: SITE_NAME[lang as Locale], path: "/" },
+          { name: d.sections.articles, path: "/articles" },
+          { name: bn ? post.title_bn : post.title_en, path: `/articles/${post.slug}` },
+        ]}
+      />
+      <ArticlePage lang={lang as Locale} d={d} meta={meta} body={sampleBody} readNext={posts.filter((p) => p.slug !== slug)} />
+    </>
+  );
 }

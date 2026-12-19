@@ -5,6 +5,58 @@ const bn = {
     title: "সম্প্রীতি | শেয়ার করার আগে যাচাই করুন",
     description: "ধর্মীয় বিদ্বেষ ও গুজব প্রতিরোধে বাংলাদেশের তরুণদের উদ্যোগ: জেলাভিত্তিক ঘটনাচিত্র, ফ্যাক্ট-চেকিং, নির্দেশিকা ও সচেতনতামূলক ক্যাম্পেইন।",
   },
+  // Per-page title and description. Every section page used to inherit the
+  // homepage's, so the site handed Google a dozen identical titles.
+  seo: {
+    incidents: {
+      title: "ইনসিডেন্ট ওয়াচ — জেলাভিত্তিক ঘটনাচিত্র",
+      description: "বাংলাদেশে ধর্মীয় বিদ্বেষ ও গুজবজনিত ঘটনার জেলাভিত্তিক নথি। প্রতিটি এন্ট্রির সঙ্গে সূত্র ও যাচাইয়ের অবস্থা।",
+    },
+    factChecks: {
+      title: "ফ্যাক্ট-চেক — দাবি যাচাইয়ের ফলাফল",
+      description: "ভাইরাল দাবি, ছবি ও ভিডিও যাচাই করে প্রকাশিত রায়: সত্য, ভুয়া, বিভ্রান্তিকর বা প্রেক্ষাপট দরকার।",
+    },
+    articles: {
+      title: "আর্টিকেল — যাচাই ও সম্প্রীতির লেখা",
+      description: "গুজব চেনা, ছবি যাচাই ও সম্প্রীতি রক্ষার ধাপে ধাপে নির্দেশিকা, প্রবন্ধ ও ব্লগ।",
+    },
+    opinion: {
+      title: "মতামত — কলাম ও বিশ্লেষণ",
+      description: "সাংবাদিক, গবেষক ও সমাজকর্মীদের কলাম: বিদ্বেষ, গুজব ও সহাবস্থান নিয়ে বিশ্লেষণ।",
+    },
+    videos: {
+      title: "ভিডিও — ৯০ সেকেন্ডে সম্প্রীতি",
+      description: "ছোট ভিডিওতে যাচাইয়ের কৌশল ও সম্প্রীতির গল্প।",
+    },
+    faithFacts: {
+      title: "ধর্ম ও তথ্য — শাস্ত্র কী বলে",
+      description: "ধর্মীয় দাবির পাশে মূল শাস্ত্রের পাঠ, যাতে অপব্যাখ্যা ধরা পড়ে।",
+    },
+    campaigns: {
+      title: "ক্যাম্পেইন — অংশ নিন",
+      description: "সম্প্রীতির পক্ষে চলমান ক্যাম্পেইন, কুইজ ও রিল প্রতিযোগিতা।",
+    },
+    resources: {
+      title: "রিসোর্স — শেখার উপকরণ",
+      description: "শিক্ষক, সাংবাদিক ও স্বেচ্ছাসেবকদের জন্য যাচাই ও সম্প্রীতির উপকরণ।",
+    },
+    about: {
+      title: "আমরা কারা",
+      description: "সম্প্রীতি কী, কারা চালান এবং কেন — টিম নির্ভয়ের একটি উদ্যোগ।",
+    },
+    methodology: {
+      title: "যাচাই পদ্ধতি",
+      description: "একটি দাবি কীভাবে যাচাই করা হয়, কোন সূত্র গ্রহণযোগ্য এবং রায় কীভাবে নির্ধারিত হয়।",
+    },
+    contact: {
+      title: "যুক্ত হোন",
+      description: "তথ্য পাঠান, স্বেচ্ছাসেবক হোন বা যোগাযোগ করুন।",
+    },
+    privacy: {
+      title: "গোপনীয়তা",
+      description: "কোন তথ্য সংগ্রহ করা হয়, কেন এবং কতদিন রাখা হয়।",
+    },
+  },
   nav: {
     incidents: "ঘটনাচিত্র",
     facts: "ধর্ম ও তথ্য",
@@ -262,6 +314,56 @@ const en: Dict = {
   meta: {
     title: "Somprity | Check before you share",
     description: "A youth platform against religious hate and rumours in Bangladesh: verified incidents, faith and facts, guides and campaigns.",
+  },
+  seo: {
+    incidents: {
+      title: "Incident Watch — a district record",
+      description: "A district-level record of religious hate and rumour incidents in Bangladesh, each entry with its sources and verification state.",
+    },
+    factChecks: {
+      title: "Fact-checks — claims, checked",
+      description: "Viral claims, photographs and videos checked and ruled on: true, false, misleading, or needing context.",
+    },
+    articles: {
+      title: "Articles — verification and harmony",
+      description: "Step-by-step guides, essays and blog posts on spotting a rumour, checking a photograph and keeping the peace.",
+    },
+    opinion: {
+      title: "Opinion — columns and analysis",
+      description: "Columns from journalists, researchers and community workers on hate, rumour and living together.",
+    },
+    videos: {
+      title: "Video — harmony in 90 seconds",
+      description: "Short films on how to check a claim, and stories of neighbours standing together.",
+    },
+    faithFacts: {
+      title: "Faith & Facts — what the scripture says",
+      description: "Religious claims set beside the source text, so a misreading shows itself.",
+    },
+    campaigns: {
+      title: "Campaigns — take part",
+      description: "Running campaigns, quizzes and the reel contest for harmony.",
+    },
+    resources: {
+      title: "Resources — material to learn from",
+      description: "Verification and harmony material for teachers, journalists and volunteers.",
+    },
+    about: {
+      title: "About us",
+      description: "What Somprity is, who runs it and why — an initiative of Team Nirvoy.",
+    },
+    methodology: {
+      title: "How we verify",
+      description: "How a claim is checked, which sources count, and how a verdict is reached.",
+    },
+    contact: {
+      title: "Get involved",
+      description: "Send a tip, volunteer, or get in touch.",
+    },
+    privacy: {
+      title: "Privacy",
+      description: "What is collected, why, and how long it is kept.",
+    },
   },
   nav: {
     incidents: "Incident Watch",

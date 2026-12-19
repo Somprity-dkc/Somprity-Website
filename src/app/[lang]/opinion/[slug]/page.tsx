@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { hasLocale, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dict";
+import { ArticleLd, BreadcrumbLd } from "@/components/json-ld";
+import { pageMeta, SITE_NAME } from "@/lib/seo";
 import { sampleBody } from "@/data/samples";
 import { getOpinions, getPosts } from "@/lib/data";
 import { ArticlePage, type ArticleMeta } from "@/components/article/article-page";
@@ -16,7 +18,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/opinion/[s
   const { lang, slug } = await params;
   const op = opinions.find((o) => o.slug === slug);
   if (!hasLocale(lang) || !op) return {};
-  return { title: lang === "bn" ? op.title_bn : op.title_en };
+  return pageMeta({
+    lang,
+    path: `/opinion/${op.slug}`,
+    title: lang === "bn" ? op.title_bn : op.title_en,
+    description: lang === "bn" ? op.dek_bn : op.dek_en,
+    image: op.art,
+    type: "article",
+  });
 }
 
 export default async function OpinionDetail({ params }: PageProps<"/[lang]/opinion/[slug]">) {
@@ -47,5 +56,26 @@ export default async function OpinionDetail({ params }: PageProps<"/[lang]/opini
     ],
   };
 
-  return <ArticlePage lang={lang as Locale} d={d} meta={meta} body={sampleBody} readNext={posts} />;
+  return (
+    <>
+      <ArticleLd
+        lang={lang as Locale}
+        path={`/opinion/${op.slug}`}
+        headline={bn ? op.title_bn : op.title_en}
+        description={bn ? op.dek_bn : op.dek_en}
+        image={op.art}
+        author={bn ? op.author_bn : op.author_en}
+        section={d.sections.opinion}
+      />
+      <BreadcrumbLd
+        lang={lang as Locale}
+        trail={[
+          { name: SITE_NAME[lang as Locale], path: "/" },
+          { name: d.sections.opinion, path: "/opinion" },
+          { name: bn ? op.title_bn : op.title_en, path: `/opinion/${op.slug}` },
+        ]}
+      />
+      <ArticlePage lang={lang as Locale} d={d} meta={meta} body={sampleBody} readNext={posts} />
+    </>
+  );
 }

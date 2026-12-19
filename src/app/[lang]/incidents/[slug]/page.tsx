@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { hasLocale, monthFmt, t, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dict";
+import { pageMeta } from "@/lib/seo";
 import meta from "@/data/bd-meta.json";
 import { sampleBody, type Verification } from "@/data/samples";
 import { getHarmonyStories, getIncidents, getPosts } from "@/lib/data";
@@ -44,7 +45,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/incidents/
   const { lang, slug } = await params;
   const e = await findEvent(slug);
   if (!hasLocale(lang) || !e) return {};
-  return { title: lang === "bn" ? e.title_bn : e.title_en, description: lang === "bn" ? e.summary_bn : e.summary_en };
+  return pageMeta({
+    lang,
+    path: `/incidents/${e.slug}`,
+    title: lang === "bn" ? e.title_bn : e.title_en,
+    description: lang === "bn" ? e.summary_bn : e.summary_en,
+    type: "article",
+  });
 }
 
 export default async function IncidentDetail({ params }: PageProps<"/[lang]/incidents/[slug]">) {

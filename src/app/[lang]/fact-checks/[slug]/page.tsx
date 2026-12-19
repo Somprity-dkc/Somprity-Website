@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { hasLocale, monthFmt, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/i18n/dict";
+import { BreadcrumbLd, ClaimReviewLd } from "@/components/json-ld";
+import { monthToIso } from "@/lib/seo";
+import { pageMeta, SITE_NAME } from "@/lib/seo";
 import { sampleBody } from "@/data/samples";
 import { getDebunks, getPosts } from "@/lib/data";
 import { ArticlePage, type ArticleMeta } from "@/components/article/article-page";
@@ -26,7 +29,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/fact-check
   const { lang, slug } = await params;
   const f = debunks.find((x) => x.slug === slug);
   if (!hasLocale(lang) || !f) return {};
-  return { title: lang === "bn" ? f.claim_bn : f.claim_en };
+  return pageMeta({
+    lang,
+    path: `/fact-checks/${f.slug}`,
+    title: lang === "bn" ? f.claim_bn : f.claim_en,
+    description: lang === "bn" ? f.finding_bn : f.finding_en,
+    type: "article",
+  });
 }
 
 export default async function FactCheckDetail({ params }: PageProps<"/[lang]/fact-checks/[slug]">) {
@@ -59,5 +68,25 @@ export default async function FactCheckDetail({ params }: PageProps<"/[lang]/fac
     related: { title: bn ? f.claim_bn : f.claim_en, verdict, verdictClass: VERDICT_CLASS[f.verdict] },
   };
 
-  return <ArticlePage lang={lang as Locale} d={d} meta={meta} body={sampleBody} readNext={posts} />;
+  return (
+    <>
+      <ClaimReviewLd
+        lang={lang as Locale}
+        path={`/fact-checks/${f.slug}`}
+        claim={bn ? f.claim_bn : f.claim_en}
+        finding={bn ? f.finding_bn : f.finding_en}
+        verdict={f.verdict}
+        published={monthToIso(f.month)}
+      />
+      <BreadcrumbLd
+        lang={lang as Locale}
+        trail={[
+          { name: SITE_NAME[lang as Locale], path: "/" },
+          { name: d.sections.factCheck, path: "/fact-checks" },
+          { name: bn ? f.claim_bn : f.claim_en, path: `/fact-checks/${f.slug}` },
+        ]}
+      />
+      <ArticlePage lang={lang as Locale} d={d} meta={meta} body={sampleBody} readNext={posts} />
+    </>
+  );
 }
