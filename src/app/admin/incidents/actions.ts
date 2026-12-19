@@ -52,6 +52,7 @@ export async function saveIncident(_prev: SaveState, form: FormData): Promise<Sa
     date_precision: "month" as const,
     verification: str(form, "verification") || "awaiting",
     kind: str(form, "kind") === "harmony" ? "harmony" : "incident",
+    cover_image: str(form, "cover_image") || null,
     is_sample: form.get("is_sample") === "on",
     status,
     published_at: status === "published" ? new Date().toISOString() : null,

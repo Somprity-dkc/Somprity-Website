@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { saveIncident, deleteIncident, type SaveState } from "../actions";
 import { Card, Field, input } from "@/components/admin/ui";
 import { SourcesField } from "@/components/admin/sources-field";
+import { ImageField } from "@/components/admin/image-field";
 import meta from "@/data/bd-meta.json";
 import type { IncidentWithSources } from "@/lib/supabase/types";
 
@@ -64,6 +65,10 @@ export function IncidentForm({ incident }: { incident: IncidentWithSources | nul
 
           <Field label="Summary (English)" wide>
             <textarea name="summary_en" rows={3} defaultValue={i?.summary_en ?? ""} className={input} />
+          </Field>
+
+          <Field label="কভার ছবি" wide>
+            <ImageField name="cover_image" defaultValue={i?.cover_image} />
           </Field>
         </div>
       </Card>

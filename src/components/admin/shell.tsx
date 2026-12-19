@@ -7,6 +7,7 @@ const NAV = [
   { href: "/admin/incidents", label: "ঘটনা" },
   { href: "/admin/fact-checks", label: "ফ্যাক্ট-চেক" },
   { href: "/admin/posts", label: "লেখা ও ভিডিও" },
+  { href: "/admin/media", label: "মিডিয়া" },
   { href: "/admin/submissions", label: "ইনবক্স" },
 ];
 

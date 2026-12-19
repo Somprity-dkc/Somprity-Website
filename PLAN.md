@@ -274,11 +274,11 @@ Skip v1: comments, revision history, audit log, analytics, scheduled publishing,
 - [x] Layout + dashboard
 - [x] Incidents CRUD (+ sources)
 - [x] Fact-checks CRUD
-- [~] Posts CRUD — done; Tiptap and image upload still to do (plain-text body for now)
+- [~] Posts CRUD + image upload — done; Tiptap still to do (plain-text body for now)
 - [ ] Campaigns + entries moderation
 - [ ] Quiz editor
 - [x] Submissions inbox (list + mark handled; "create incident from tip" still to do)
-- [ ] Media library
+- [x] Media library
 - [ ] Users / invites
 - [x] Revalidation on save
 
@@ -318,6 +318,16 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 ---
 
 ## Status
+
+**2026-12-19 (session 3d): media library and image upload.**
+- Full SQL access reached through the **session pooler**, not the direct host: `db.kvjfwlzrryouorwjfgaa.supabase.co` resolves to IPv6 only and this machine has no IPv6 route, so every connect failed. `SUPABASE_DB_URL` in `.env.local` now points at `aws-0-ap-south-1.pooler.supabase.com:5432` (`aws-1` does not serve this project). With `--db-url` the CLI talks straight to Postgres, so its confused login state stops mattering.
+- `20261219100000_optional_english.sql`: `incidents.title_en`, `posts.title_en`, `fact_checks.claim_en` now `default ''`. They were NOT NULL with no default, so any writer that left English blank hit a constraint error even though Bangla is the only required language.
+- `/admin/media`: drag-and-drop or file-picker upload, grid with size, copy-URL, delete behind a confirm. `src/lib/admin/media.ts` holds the shared rules (5 MB, five image mime types, readable `uploads/<timestamp>-<slug>.<ext>` names) mirroring what the bucket enforces, so the editor sees a sentence instead of a 400.
+- Uploads run **in the browser as the signed-in editor**, so the bucket's `is_editor()` policy applies and the file never passes through the Next server.
+- `src/components/admin/image-field.tsx`: cover picker used by all three editors. It posts a plain string, so the server actions needed no special case, and typing an `/art/…` path by hand still works. Cover fields added to the incident and fact-check forms, and both actions now persist `cover_image` (they silently dropped it before).
+- `next.config.ts` gained `images.remotePatterns` for `*.supabase.co/storage/v1/object/public/media/**`, or `next/image` would refuse an uploaded cover on a public page.
+- Verified against the live bucket: anon cannot upload; editor uploads, lists, fetches the public URL and deletes; the bucket rejects a 6 MB file and a PDF. Screenshots of `/admin/media` and the picker dialog confirmed the UI.
+- Checks: `next build` clean (331 pages), `tsc` clean, `eslint` clean on the admin and lib trees.
 
 **2026-12-19 (session 3c): public pages read the database.**
 - First admin account created (`profiles.role = 'admin'`). Password was generated and must be changed at first login.

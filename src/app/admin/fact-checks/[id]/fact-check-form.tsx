@@ -6,6 +6,7 @@ import { saveFactCheck, deleteFactCheck, type SaveState } from "../actions";
 import { Card, Field, input } from "@/components/admin/ui";
 import { SourcesField } from "@/components/admin/sources-field";
 import { PerspectivesField } from "@/components/admin/perspectives-field";
+import { ImageField } from "@/components/admin/image-field";
 import type { FactCheckWithSources } from "@/lib/supabase/types";
 
 const VERDICTS: [string, string][] = [
@@ -74,6 +75,10 @@ export function FactCheckForm({ factCheck }: { factCheck: FactCheckWithSources |
 
           <Field label="Finding (English)" wide>
             <textarea name="finding_en" rows={3} defaultValue={f?.finding_en ?? ""} className={input} />
+          </Field>
+
+          <Field label="কভার ছবি" wide>
+            <ImageField name="cover_image" defaultValue={f?.cover_image} />
           </Field>
         </div>
       </Card>

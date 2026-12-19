@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { savePost, deletePost, type SaveState } from "../actions";
 import { Card, Field, input } from "@/components/admin/ui";
+import { ImageField } from "@/components/admin/image-field";
 import { blocksToText } from "@/lib/admin/blocks";
 import type { PostRow } from "@/lib/supabase/types";
 
@@ -83,8 +84,8 @@ export function PostForm({ post }: { post: PostRow | null }) {
             <textarea name="excerpt_en" rows={2} defaultValue={p?.excerpt_en ?? ""} className={input} />
           </Field>
 
-          <Field label="কভার ছবি" hint="/art/… অথবা মিডিয়া লাইব্রেরির URL।">
-            <input name="cover_image" defaultValue={p?.cover_image ?? ""} className={input} />
+          <Field label="কভার ছবি">
+            <ImageField name="cover_image" defaultValue={p?.cover_image} />
           </Field>
 
           <Field label="পড়ার সময় (মিনিট)">

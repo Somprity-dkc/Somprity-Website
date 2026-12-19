@@ -62,6 +62,7 @@ export async function saveFactCheck(_prev: SaveState, form: FormData): Promise<S
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean),
+    cover_image: str(form, "cover_image") || null,
     perspectives: readPerspectives(form),
     status,
     published_at: status === "published" ? new Date().toISOString() : null,
