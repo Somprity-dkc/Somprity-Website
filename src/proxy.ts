@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
     // The reset page is reachable signed out on purpose: it trades the code in
     // a password-reset email for a session, so demanding one first would make
     // every reset link bounce to the login page and never work.
-    const isPublic = isLogin || pathname === "/admin/reset";
+    const isPublic = isLogin || pathname.startsWith("/admin/reset");
 
     if (!user && !isPublic) {
       const url = request.nextUrl.clone();

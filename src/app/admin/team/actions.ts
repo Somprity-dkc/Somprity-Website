@@ -17,7 +17,7 @@ function readRole(form: FormData): Role | null {
 function resetUrl() {
   const base = process.env.SITE_URL ?? "";
   if (!base) throw new Error("SITE_URL is not set, so an invite link would point nowhere.");
-  return `${base.replace(/\/$/, "")}/admin/reset`;
+  return `${base.replace(/\/$/, "")}/admin/reset/confirm`;
 }
 
 /**

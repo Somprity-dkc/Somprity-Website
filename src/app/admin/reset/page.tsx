@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabase } from "@/lib/supabase/env";
@@ -8,19 +9,19 @@ import { ResetForm } from "./reset-form";
 export const instant = false;
 
 /**
- * Where a password-reset email lands.
+ * The form an invited member or a returning editor sets their password on.
  *
- * The link carries a one-time credential that has to be traded for a session
- * before a new password can be set. Supabase sends it as `code` under PKCE and
- * as `token_hash` + `type` under the older flow, so both are accepted — which
- * one arrives depends on the project's email template, and a reset that only
- * works on one of them is a reset that silently fails for everybody else.
+ * The link itself is not handled here — /admin/reset/confirm does that, because
+ * trading the link's credential for a session needs to write cookies and a
+ * Server Component cannot. By the time anyone arrives here the session is
+ * already whoever the link belonged to, or there is no session at all.
  *
- * Invitations from /admin/team land here too: a new member setting their first
- * password is the same page, so no password is ever typed by anyone else.
+ * Signed in with no link is fine and intended: it is how an editor changes
+ * their own password. The form names the account it is about to change, so
+ * nobody sets a password on an account they did not mean to.
  *
- * src/proxy.ts lets this page through without a session on purpose: the
- * session is what the page is here to create.
+ * src/proxy.ts lets this page and the confirm route through without a session
+ * on purpose: the session is what they are here to create.
  */
 export default async function ResetPage({ searchParams }: PageProps<"/admin/reset">) {
   await connection();
@@ -36,35 +37,33 @@ export default async function ResetPage({ searchParams }: PageProps<"/admin/rese
     );
   }
 
-  const code = typeof sp.code === "string" ? sp.code : null;
-  const tokenHash = typeof sp.token_hash === "string" ? sp.token_hash : null;
-  // An invite link and a reset link land here alike — the first password and a
-  // replacement are the same act — but they carry different OTP types, and the
-  // wrong one is rejected.
-  const otpType = sp.type === "invite" ? "invite" : "recovery";
-
-  const supabase = await createClient();
-  if (code) {
-    await supabase.auth.exchangeCodeForSession(code);
-  } else if (tokenHash) {
-    await supabase.auth.verifyOtp({ type: otpType, token_hash: tokenHash });
+  // Older links, and anything that points straight at this page, still carry
+  // their credential in the query. Hand them to the route that can use it
+  // rather than ignoring it.
+  if (typeof sp.code === "string" || typeof sp.token_hash === "string") {
+    const params = new URLSearchParams();
+    if (typeof sp.code === "string") params.set("code", sp.code);
+    if (typeof sp.token_hash === "string") params.set("token_hash", sp.token_hash);
+    if (typeof sp.type === "string") params.set("type", sp.type);
+    redirect(`/admin/reset/confirm?${params}`);
   }
 
-  // Already signed in is fine — this is also how an editor changes their own
-  // password without waiting for an email.
+  const expired = sp.link === "expired";
+  const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
 
   return (
     <Shell>
-      {data.user ? (
+      {data.user && !expired ? (
         <ResetForm email={data.user.email ?? ""} />
       ) : (
         <>
           <p className="border-l-2 border-overprint bg-sheet p-4 text-[0.95rem] leading-relaxed">
-            লিংকটি কাজ করছে না। পাসওয়ার্ড রিসেটের লিংক একবারই ব্যবহার করা যায় এবং অল্প সময় পরে মেয়াদ শেষ হয়ে যায়।
+            লিংকটি কাজ করছে না। পাসওয়ার্ড রিসেটের লিংক একবারই ব্যবহার করা যায় এবং অল্প সময় পরে মেয়াদ শেষ
+            হয়ে যায়। যিনি আপনাকে যুক্ত করেছেন, তাঁকে নতুন একটি লিংক পাঠাতে বলুন।
           </p>
           <Link href="/admin/login" className="mt-4 inline-block text-[0.92rem] text-teal-deep no-underline">
-            আবার চেষ্টা করুন
+            লগইন পাতায় যান
           </Link>
         </>
       )}

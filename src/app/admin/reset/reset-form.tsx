@@ -9,8 +9,14 @@ export function ResetForm({ email }: { email: string }) {
 
   return (
     <form action={action} className="space-y-4">
-      <p className="text-[0.9rem] text-navy-soft">
-        {email} — নতুন পাসওয়ার্ড দিন।
+      {/* The account is named plainly: a password form that does not say whose
+          account it belongs to is how the wrong password gets changed. */}
+      <p className="border-l-2 border-teal bg-sheet px-3 py-2.5 text-[0.9rem] leading-relaxed">
+        <span className="block text-[0.8rem] text-navy-soft">যে অ্যাকাউন্টের পাসওয়ার্ড বদলাচ্ছে</span>
+        <span className="font-medium">{email}</span>
+      </p>
+      <p className="text-[0.85rem] text-navy-soft">
+        এটি আপনার অ্যাকাউন্ট না হলে এখানে পাসওয়ার্ড দেবেন না — লগআউট করে লিংকটি আবার খুলুন।
       </p>
 
       {state.error ? (

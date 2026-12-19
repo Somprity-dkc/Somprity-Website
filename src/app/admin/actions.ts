@@ -56,7 +56,7 @@ export async function sendReset(_prev: AuthState, formData: FormData): Promise<A
 
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.SITE_URL ?? ""}/admin/reset`,
+    redirectTo: `${process.env.SITE_URL ?? ""}/admin/reset/confirm`,
   });
   // Always the same answer, so the form cannot be used to discover who has an account.
   return { error: undefined };
