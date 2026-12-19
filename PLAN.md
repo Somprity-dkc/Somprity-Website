@@ -258,7 +258,7 @@ Skip v1: comments, revision history, audit log, analytics, scheduled publishing,
 - [x] Resources detail (`/[lang]/resources/[slug]`, shared article template) · [ ] Resources list restyle
 - [ ] Campaigns + Quiz (client island)
 - [ ] Get Involved (forms UI), About (team)
-- [ ] SEO: metadata, OG images, sitemap, robots, `hreflang` bn/en
+- [x] SEO: metadata, OG images, sitemap, robots, `hreflang` bn/en, structured data, RSS
 - [ ] Review with team ← checkpoint
 
 ### Phase 3 — Database
@@ -320,6 +320,32 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 ---
 
 ## Status
+
+**2026-12-20 (session 3l): SEO.**
+- The site was published with **no `robots.txt` and no `sitemap.xml`** — both 404. `src/app/robots.ts` and `src/app/sitemap.ts` added; the sitemap emits 268 absolute URLs, every path in both languages, each entry naming its alternate. `/admin` and `/api` are disallowed.
+- **Metadata covered 8 of 36 pages.** Every section page inherited the homepage's title and description — a dozen identical titles. A `seo` block in `src/i18n/dict.ts` now carries a title and description per page in both languages, and `src/lib/seo.ts` holds `pageMeta()`, `alternates()` and `absolute()`, used by every page.
+- **`hreflang` was wrong, not missing.** The root layout declared `{ bn: "/", en: "/en" }` site-wide, so every page claimed the English *homepage* as its alternate. Each page now builds its own pair from its own path, with `x-default` on Bangla. The layout keeps only sitewide defaults plus a title template.
+- **No structured data existed.** `src/components/json-ld.tsx` adds `NewsMediaOrganization` + `WebSite` (layout), `ClaimReview` on fact-checks with the four verdicts mapped onto Google's 1–5 rating, `NewsArticle` on articles and columns, and `BreadcrumbList` on all three. ClaimReview is the one that can reach Google's fact-check surfaces.
+- `src/app/feed.xml/route.ts` (Bangla RSS, newest fact-checks, incidents and posts) and `src/app/manifest.ts`.
+- **`/resources` is `noindex, follow`** and absent from the sitemap: it renders the same `getPosts()` as `/articles` — the same writing at two addresses, competing for the same words. The page stays for readers; it returns to the index when it has material of its own, which needs the resources admin section that does not exist yet.
+- Verified live on `somprity.com`: robots, sitemap, feed and manifest all 200; sitemap carries 268 absolute URLs; ClaimReview present on a fact-check; `/articles` and `/en/articles` carry distinct titles, their own canonical, and a correct hreflang pair.
+- Checks: `next build` clean, `tsc --noEmit` clean, `eslint` clean on every file touched. The six pre-existing errors in `fact-story.tsx`, `intro-splash.tsx`, `ink-map.tsx` and `site-header.tsx` remain.
+- **Still blocking real ranking, and not a code problem:** Search Console and Bing Webmaster are not set up (owner must verify the domain and submit the sitemap); 108 incidents are still flagged `is_sample` and publicly visible; article bodies are still `sampleBody` placeholder prose.
+
+**2026-12-20 (session 3k): motion, and the flicker behind it.**
+- The scroll reveals flickered on every load. They used `gsap.from()`, which cannot run before hydration: the block painted at full strength and was then pulled back to invisible. The hidden start state moved into `globals.css` under `html.js`, and every tween now animates only towards its final state.
+- `clearProps` then re-hid finished elements by handing them back to that rule — the drawn rules collapsed to `scaleX(0)` the moment they completed. An `.is-in` class marks arrival and releases the element.
+- A sweep that revealed anything still hidden 2.5s after load was removed: below the fold that is the rest of the page, so it all appeared at once. Script-failure cover is a timer in the layout, cancelled when the choreography mounts.
+- `src/components/image-fade.tsx`: photographs fade in as they decode. Only images that have **not** finished loading are touched — hiding one already on screen would be the same flicker again.
+- Homepage motion: the lead's kicker, headline, dek and meta arrive in reading order; the three cards follow one another; section rules draw left to right; the lead photo and featured still drift inside their crop. Lenis `lerp` 0.12 → 0.075.
+- All of it stays behind `prefers-reduced-motion`, and nothing is hidden with JavaScript off.
+
+**2026-12-20 (session 3j): team page and password reset.**
+- `/admin/team`, admin-only: invite by email, change role, remove, resend link. Supabase emails a one-time link and the member sets their own password at `/admin/reset` — **no admin ever sees another person's password.**
+- The profile row is **not** inserted by the invite: `on_auth_user_created` already writes one, so the name goes through user metadata and only the role is corrected. Inserting collided on the primary key — the first version would have failed on every invite.
+- `20261220120000_protected_profile.sql`: `profiles.is_protected` plus two triggers. The owner account cannot be deleted or demoted, and the guard holds against a direct SQL session **and** the `auth.users` delete cascade. Which account carries the flag is set by hand and is not in the repository: it is public and the address is not. Verified 7/7 on a throwaway account.
+- **`/admin/reset` was broken in a dangerous way.** `exchangeCodeForSession` ran in a Server Component, where Next drops cookie writes, so the link's session never persisted and the form fell through to whoever was signed in on that browser. An admin opening a colleague's invite was shown a form bound to their own account. The exchange moved to `/admin/reset/confirm`, a route handler, which signs out any existing session first and leaves nobody signed in on failure. Verified end to end.
+- Vercel: `SITE_URL=https://somprity.com` set in Production. Domain `somprity.com` + `www` live on Spaceship DNS, TLS issued. **Supabase still has no custom SMTP**, so invites to outside addresses fail with `email rate limit exceeded` — Resend or SES is needed before any editor joins.
 
 **2026-12-19 (session 3d): media library and image upload.**
 - Full SQL access reached through the **session pooler**, not the direct host: `db.kvjfwlzrryouorwjfgaa.supabase.co` resolves to IPv6 only and this machine has no IPv6 route, so every connect failed. `SUPABASE_DB_URL` in `.env.local` now points at `aws-0-ap-south-1.pooler.supabase.com:5432` (`aws-1` does not serve this project). With `--db-url` the CLI talks straight to Postgres, so its confused login state stops mattering.
