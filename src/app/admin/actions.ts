@@ -26,6 +26,30 @@ export async function signOut() {
   redirect("/admin/login");
 }
 
+/**
+ * Set a new password for whoever the current session belongs to — either the
+ * one /admin/reset just created from an email link, or an editor already
+ * signed in and changing their own.
+ */
+export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  if (password.length < 8) return { error: "পাসওয়ার্ড অন্তত ৮ অক্ষরের হতে হবে।" };
+  if (password !== confirm) return { error: "দুটি পাসওয়ার্ড মেলেনি।" };
+
+  const supabase = await createClient();
+  // Without a session there is nobody to change, which is what an expired or
+  // reused link looks like.
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "লিংকটির মেয়াদ শেষ। আবার রিসেট করুন।" };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+
+  redirect("/admin");
+}
+
 export async function sendReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return { error: "ইমেইল দিন।" };

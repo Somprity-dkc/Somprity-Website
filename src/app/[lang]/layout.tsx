@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   if (!hasLocale(lang)) return {};
   const d = getDictionary(lang);
   return {
-    metadataBase: new URL(process.env.SITE_URL ?? "https://somprity.org"),
+    metadataBase: new URL(process.env.SITE_URL ?? "https://somprity.com"),
     title: d.meta.title,
     description: d.meta.description,
     alternates: { canonical: href(lang, "/"), languages: { bn: "/", en: "/en" } },

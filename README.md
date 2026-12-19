@@ -1,6 +1,6 @@
 # Somprity (সম্প্রীতি)
 
-Bangla-first interfaith harmony and counter-disinformation platform for Bangladesh by **Team Nirbhoy** (`somprity.org`).
+Bangla-first interfaith harmony and counter-disinformation platform for Bangladesh by **Team Nirbhoy** (`somprity.com`).
 
 > **Note:** All incidents, fact-checks, resources, and harmony stories currently in the repo are labeled sample fixtures (`নমুনা / Sample`) until Phase 3 Supabase integration and real OSINT data land.
 

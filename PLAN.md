@@ -2,7 +2,7 @@
 
 Living plan. Any session (human or AI) starts here. Tick boxes as work lands. Update "Status" at bottom before stopping.
 
-Source proposal: `Sompriti — Team Nirbhoy.pdf` / `.pptx` (Team Nirbhoy). Name changed after deck: **Somprity**, domain **somprity.org**. Ignore "sompriti.com" in deck mock.
+Source proposal: `Sompriti — Team Nirbhoy.pdf` / `.pptx` (Team Nirbhoy). Name changed after deck: **Somprity**, domain **somprity.com**. Ignore "sompriti.com" in deck mock.
 
 ---
 
@@ -293,7 +293,7 @@ Skip v1: comments, revision history, audit log, analytics, scheduled publishing,
 - [ ] Lighthouse mobile ≥ 90 (perf, a11y, SEO)
 - [ ] Bangla typography check on real devices (Android Chrome)
 - [ ] Error pages 404/500 bn/en
-- [ ] Deploy (host TBD) + `somprity.org` DNS + HTTPS
+- [~] Deploy — Vercel (`somprity/somprity-website`), live at `somprity-website.vercel.app`; `somprity.com` DNS + HTTPS still to do
 - [ ] Supabase backups on; document `pg_dump` restore
 - [ ] Editor guide (short, Bangla) for team
 - [ ] Replace sample incidents with real data (remove `is_sample`)

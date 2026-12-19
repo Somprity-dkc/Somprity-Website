@@ -99,7 +99,7 @@ export async function GET(req: NextRequest) {
           }}
         >
           <span>{lang === "en" ? "Before you share, check." : "শেয়ার করার আগে যাচাই করুন।"}</span>
-          <span style={{ color: "#14213d", fontWeight: 700 }}>somprity.org</span>
+          <span style={{ color: "#14213d", fontWeight: 700 }}>somprity.com</span>
         </div>
       </div>
     ),

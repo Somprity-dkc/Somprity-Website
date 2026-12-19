@@ -38,7 +38,7 @@ A Bangladesh-specific, Bangla-first platform that joins three things neighbors k
 
 ## Brand Commitments
 
-- Name: Somprity / সম্প্রীতি. Domain: somprity.org. Team: Team Nirbhoy.
+- Name: Somprity / সম্প্রীতি. Domain: somprity.com. Team: Team Nirbhoy.
 - Tone: calm and hopeful. Facts shown soberly; the site leads with harmony and shared life. Incidents are evidence, not shock content.
 - Never show or mention the "Digital Respect Cohesion Fellowship 2026" branding (`design/source/pptx-media/image4.png`).
 - Sacred scripts (Arabic, Devanagari, Brahmi, Latin, Bangla) appear as single words only, never scripture verses as decoration. Verses appear only in scripture cards, complete, with references (user decision 2026-12-15).
