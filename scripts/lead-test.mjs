@@ -3,13 +3,17 @@
 //
 // Writes to whatever database .env.local points at, and puts the slots back as
 // it found them. Run:
-//   TEST_EDITOR_PASSWORD=... node --env-file=.env.local scripts/lead-test.mjs
+//   TEST_EDITOR_EMAIL=... TEST_EDITOR_PASSWORD=... node --env-file=.env.local scripts/lead-test.mjs
+//
+// The account is read from the environment, never written here: this repo is
+// public, and a committed address names the admin account to anyone reading.
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const email = process.env.TEST_EDITOR_EMAIL;
 const pass = process.env.TEST_EDITOR_PASSWORD;
-if (!pass) { console.error("set TEST_EDITOR_PASSWORD"); process.exit(1); }
+if (!email || !pass) { console.error("set TEST_EDITOR_EMAIL and TEST_EDITOR_PASSWORD"); process.exit(1); }
 
 const pub = createClient(url, anon, { auth: { persistSession: false } });
 const ed = createClient(url, anon, { auth: { persistSession: false } });
@@ -47,7 +51,7 @@ for (const fn of ["promote_to_lead", "demote_from_lead"]) {
   check("anon cannot arrange_lead", Boolean(error), error?.message?.slice(0, 48));
 }
 
-const { error: signInError } = await ed.auth.signInWithPassword({ email: "rohankazi728@gmail.com", password: pass });
+const { error: signInError } = await ed.auth.signInWithPassword({ email, password: pass });
 if (signInError) { console.error("sign-in failed:", signInError.message); process.exit(1); }
 
 const pick = async (table, n) =>
