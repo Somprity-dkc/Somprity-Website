@@ -321,6 +321,11 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 
 ## Status
 
+**2026-12-20 (session 3m): invite links died before anyone could use them.**
+- Every invited member was told their link had expired, including links they had never opened. Cause: `/admin/reset/confirm` spent the single-use credential on `GET`, and WhatsApp fetches a URL to build its preview card. Proven against production — a fetch with a WhatsApp user agent landed on `/admin/reset`, and the very next fetch of the same link landed on `/admin/reset?link=expired`.
+- `GET` is now a page that does nothing but hold the credential in a hidden field; `POST /admin/reset/confirm/go` spends it, answering 303 so a refresh cannot re-post a spent credential. Verified live: WhatsApp-UA fetch returns 200 and the token survives, the following POST returns 303 to `/admin/reset` with a session cookie set.
+- Still outstanding, both dashboard-only: **Email OTP Expiration** is 3600s (one hour), too short for someone who reads mail in the evening; and **SMTP is unset**, so Supabase's shared mailer throttles (`email rate limit exceeded`) and refuses outside addresses. Until SMTP is configured, invite links have to be handed over by hand.
+
 **2026-12-20 (session 3l): SEO.**
 - The site was published with **no `robots.txt` and no `sitemap.xml`** — both 404. `src/app/robots.ts` and `src/app/sitemap.ts` added; the sitemap emits 268 absolute URLs, every path in both languages, each entry naming its alternate. `/admin` and `/api` are disallowed.
 - **Metadata covered 8 of 36 pages.** Every section page inherited the homepage's title and description — a dozen identical titles. A `seo` block in `src/i18n/dict.ts` now carries a title and description per page in both languages, and `src/lib/seo.ts` holds `pageMeta()`, `alternates()` and `absolute()`, used by every page.
