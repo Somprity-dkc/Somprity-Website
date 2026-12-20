@@ -54,8 +54,16 @@ export default async function ResetPage({ searchParams }: PageProps<"/admin/rese
 
   return (
     <Shell>
-      {data.user && !expired ? (
-        <ResetForm email={data.user.email ?? ""} />
+      {data.user ? (
+        <>
+          {expired ? (
+            <p className="mb-4 border-l-2 border-overprint bg-sheet p-4 text-[0.95rem] leading-relaxed">
+              লিংকটি আর কাজ করছে না — একবারই ব্যবহার করা যায়। তবে আপনি এরই মধ্যে লগইন করা আছেন, তাই
+              নিচে পাসওয়ার্ড দিতে পারেন।
+            </p>
+          ) : null}
+          <ResetForm email={data.user.email ?? ""} />
+        </>
       ) : (
         <>
           <p className="border-l-2 border-overprint bg-sheet p-4 text-[0.95rem] leading-relaxed">

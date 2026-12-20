@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { hasSupabase } from "@/lib/supabase/env";
+import { hasSupabase, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 /**
  * Where an invite or reset link's credential is actually spent.
@@ -19,6 +20,14 @@ import { hasSupabase } from "@/lib/supabase/env";
  * GET, the preview bot spent the token and the person tapping the link was
  * told it had expired. Nothing presses a button, so the exchange lives behind
  * one: /admin/reset/confirm renders it, this route answers it.
+ *
+ * The exchange runs on a throwaway client that holds no cookies, and the
+ * browser's own session is only touched once the credential has proved good.
+ * An earlier version signed out first and verified afterwards, which meant a
+ * second press of a spent link — tapping it again in WhatsApp, say — threw
+ * away the perfectly good session the first press had just created. Two people
+ * were logged straight back out that way. A failed credential must change
+ * nothing; a good one must replace whoever is here.
  */
 export async function POST(request: NextRequest) {
   const form = await request.formData();
@@ -38,17 +47,30 @@ export async function POST(request: NextRequest) {
 
   if (!hasSupabase || (!code && !tokenHash)) return done(false);
 
+  // No cookies, no stored session: this client exists only to find out whether
+  // the credential is good, and it must not be able to answer with the session
+  // already in the browser.
+  const probe = createPlainClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+
+  const { data, error } = code
+    ? await probe.auth.exchangeCodeForSession(code)
+    : await probe.auth.verifyOtp({ type, token_hash: tokenHash! });
+
+  const session = data?.session;
+  if (error || !session) return done(false);
+
+  // The credential is good, so it wins: whoever was signed in on this browser
+  // is replaced by the account the link belongs to.
   const supabase = await createClient();
-
-  // Before anything else. The link must not be able to ride on a session that
-  // belongs to somebody else — that is the whole point of this file.
   await supabase.auth.signOut({ scope: "local" });
+  const { error: setError } = await supabase.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  });
 
-  const { error } = code
-    ? await supabase.auth.exchangeCodeForSession(code)
-    : await supabase.auth.verifyOtp({ type, token_hash: tokenHash! });
-
-  return done(!error);
+  return done(!setError);
 }
 
 function str(value: FormDataEntryValue | null) {
