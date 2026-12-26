@@ -40,7 +40,7 @@ const toSources = (rows: SourceRow[] | null | undefined): Source[] =>
   (rows ?? [])
     .slice()
     .sort((a, b) => a.sort - b.sort)
-    .map((s) => ({ kind: s.kind, title_bn: s.title_bn, title_en: s.title_en, url: s.url ?? undefined }));
+    .map((s) => ({ kind: s.kind, title_bn: s.title_bn, title_en: s.title_en, url: s.url ?? undefined, publisher: s.publisher ?? undefined }));
 
 // ---------------------------------------------------------------- incidents
 
@@ -48,7 +48,7 @@ type IncidentJoined = IncidentRow & { incident_sources: SourceRow[] };
 
 const toIncident = (r: IncidentJoined): Incident => ({
   slug: r.slug,
-  district: r.district_code ?? "dhaka",
+  district: r.district_code!, // getIncidents asks only for rows that have one
   month: month(r.occurred_on),
   verification: r.verification,
   title_bn: r.title_bn,
@@ -56,7 +56,12 @@ const toIncident = (r: IncidentJoined): Incident => ({
   summary_bn: r.summary_bn,
   summary_en: r.summary_en,
   sources: toSources(r.incident_sources),
-  isSample: true,
+  cover: r.cover_image ?? undefined,
+  categories: r.categories,
+  fatalities: r.fatalities ?? undefined,
+  injured: r.injured ?? undefined,
+  arrested: r.arrested ?? undefined,
+  isSample: r.is_sample,
 });
 
 export async function getIncidents(): Promise<Incident[]> {
@@ -70,6 +75,9 @@ export async function getIncidents(): Promise<Incident[]> {
     .select("*, incident_sources(*)")
     .eq("kind", "incident")
     .eq("status", "published")
+    // Everything here is pinned to the map. A row without a district used to
+    // fall back to Dhaka, which puts a real event in a place it did not happen.
+    .not("district_code", "is", null)
     .order("occurred_on", { ascending: false });
   return (data ?? []).map((r) => toIncident(r as IncidentJoined));
 }
@@ -96,7 +104,7 @@ export async function getHarmonyStories(): Promise<HarmonyStory[]> {
     summary_en: r.summary_en,
     kind_bn: "সম্প্রীতি",
     kind_en: "Harmony",
-    isSample: true as const,
+    isSample: r.is_sample,
   }));
 }
 

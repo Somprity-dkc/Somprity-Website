@@ -22,6 +22,8 @@ export default async function IncidentsPage({ params }: PageProps<"/[lang]/incid
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const d = getDictionary(lang as Locale);
+  const hasSamples = [...incidents, ...harmonyStories].some((i) => i.isSample);
+  const initial = incidents.find((i) => i.slug === "sample-dhaka-fake-video") ?? incidents[0];
 
   return (
     <section id="map" aria-labelledby="map-title" className="khata-pad mx-auto max-w-[80rem] scroll-mt-16 pb-9 pt-5">
@@ -40,16 +42,18 @@ export default async function IncidentsPage({ params }: PageProps<"/[lang]/incid
       </header>
 
       <div className="mt-8">
-        <MapLayerSwitch lang={lang as Locale} d={d.map} incidents={incidents} stories={harmonyStories} initial="sample-dhaka-fake-video">
+        <MapLayerSwitch lang={lang as Locale} d={d.map} incidents={incidents} stories={harmonyStories} initial={initial?.slug ?? ""}>
           <MapLayers />
         </MapLayerSwitch>
       </div>
 
       <div className="mt-8 grid gap-2 border-t border-dashed border-rule pt-4 text-[0.92rem] text-navy-soft sm:grid-cols-2 sm:gap-6">
-        <p className="flex gap-2">
-          <span className="stamp shrink-0 !border-[1.5px] !px-1.5 !py-0 text-[0.78rem] text-orange-ink">{d.map.sampleTag}</span>
-          {d.map.sample}
-        </p>
+        {hasSamples && (
+          <p className="flex gap-2">
+            <span className="stamp shrink-0 !border-[1.5px] !px-1.5 !py-0 text-[0.78rem] text-orange-ink">{d.map.sampleTag}</span>
+            {d.map.sample}
+          </p>
+        )}
         <p className="flex gap-2">
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-teal" aria-hidden />
           {d.map.privacy}

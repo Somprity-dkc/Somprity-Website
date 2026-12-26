@@ -973,7 +973,7 @@ export function InkMap({
                         <div className="relative flex items-start justify-between gap-3">
                           <div className="pt-1">
                             <span className="font-sans text-[0.78rem] font-medium tracking-wide text-navy-soft">
-                              {d.sampleTag}
+                              {current.isSample ? d.sampleTag : null}
                             </span>
                             <p className="mt-0.5 font-sans text-[0.9rem] font-semibold text-teal-deep">
                               {name(byId.get(current.district)!)} · {mf.format(asDate(current.month))}
@@ -1090,7 +1090,7 @@ export function InkMap({
                                         <Icon size={12} strokeWidth={2} className="shrink-0 text-teal" aria-hidden />
                                         <span>
                                           {d.sourceKinds[src.kind]}
-                                          {!src.url && <> · {d.sampleSource}</>}
+                                          {!src.url && current.isSample && <> · {d.sampleSource}</>}
                                         </span>
                                       </span>
                                     </span>
@@ -1104,15 +1104,7 @@ export function InkMap({
                                       >
                                         <ExternalLink size={13} aria-hidden />
                                       </a>
-                                    ) : (
-                                      <span
-                                        title={d.sampleSource}
-                                        aria-hidden
-                                        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-rule text-navy-soft/45"
-                                      >
-                                        <ExternalLink size={13} />
-                                      </span>
-                                    )}
+                                    ) : null}
                                   </div>
                                 </motion.li>
                               );

@@ -20,6 +20,7 @@ import {
   ruled,
 } from "@/components/admin/editor";
 import { incidentSection } from "@/lib/admin/sections";
+import { CATEGORIES } from "@/lib/incident-categories";
 import meta from "@/data/bd-meta.json";
 import type { IncidentWithSources } from "@/lib/supabase/types";
 
@@ -78,6 +79,38 @@ export function IncidentForm({
             <Block title="সূত্র" hint="যাচাইয়ের ভিত্তি। প্রকাশিত ঘটনার সঙ্গে এগুলোই পাঠক দেখবেন।">
               <SourcesField initial={sources} />
             </Block>
+
+            {kind === "incident" ? (
+              <Block title="ঘটনার ধরন ও সংখ্যা" hint="সংখ্যা জানা না থাকলে ঘর ফাঁকা রাখুন; শূন্য মানে নিশ্চিতভাবে কেউ নয়।">
+                <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
+                  {Object.entries(CATEGORIES).map(([key, [label]]) => (
+                    <label key={key} className="flex items-start gap-2.5 text-[0.88rem]">
+                      <input
+                        type="checkbox"
+                        name="categories"
+                        value={key}
+                        defaultChecked={i?.categories?.includes(key) ?? false}
+                        className="mt-0.5"
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-5 grid grid-cols-3 gap-4">
+                  {(
+                    [
+                      ["fatalities", "নিহত"],
+                      ["injured", "আহত"],
+                      ["arrested", "আটক বা গ্রেপ্তার"],
+                    ] as const
+                  ).map(([name, label]) => (
+                    <Filed key={name} label={label}>
+                      <input type="number" min={0} name={name} defaultValue={i?.[name] ?? ""} className={boxed} />
+                    </Filed>
+                  ))}
+                </div>
+              </Block>
+            ) : null}
           </>
         }
         filing={

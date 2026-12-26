@@ -133,6 +133,11 @@ function metaOf(l: Lead, d: Dict, lang: Locale): string {
   return `${numberFmt(lang).format(l.minutes ?? 4)} ${d.front.minutes}`;
 }
 
+/** A real incident with no cover gets the plain map, never a staged or cheerful scene. */
+function artOf(l: Lead, fallback: string): string {
+  return l.cover || (l.kind === "incident" && !l.isSample ? "/art/faiths-map.webp" : fallback);
+}
+
 /** A fixture row standing in for an empty slot. */
 function toLead(src: Incident | HarmonyStory | Post, slot: number): Lead {
   const placed = "district" in src ? src : null;
@@ -195,11 +200,11 @@ export function FrontGrid({
   // Until editors have filled the page, each empty slot falls back to what the
   // template used to hard-code, so the front page is never blank or short.
   const fallbacks: Lead[] = [
-    toLead(incidents[0], 1),
-    toLead(stories[0], 2),
-    toLead(posts[0], 3),
-    campaignLead(lang, d, 4),
-  ];
+    incidents[0] ?? posts[1],
+    stories[0] ?? incidents[1] ?? posts[2],
+    posts[0],
+  ].map((src, i) => (src ? toLead(src, i + 1) : campaignLead(lang, d, i + 1)));
+  fallbacks.push(campaignLead(lang, d, 4));
   const slots: Lead[] = [1, 2, 3, 4].map(
     (n) => front.find((f) => f.slot === n) ?? fallbacks[n - 1],
   );
@@ -212,7 +217,7 @@ export function FrontGrid({
   const three: Story[] = cards.map((c) => ({
     key: `${c.kind}-${c.slug}`,
     to: href(lang, c.path),
-    art: c.cover || "/art/resources-reading.webp",
+    art: artOf(c, "/art/resources-reading.webp"),
     kicker: kickerOf(c, d, lang),
     status: c.verification,
     title: t(c, "title", lang),
@@ -230,7 +235,7 @@ export function FrontGrid({
                   little bigger than its crop, so it can move without baring an edge. */}
               <div data-parallax className="relative aspect-[16/11] overflow-hidden bg-sheet-2">
                 <Image
-                  src={lead.cover || "/art/fact-mock-photo.webp"}
+                  src={artOf(lead, "/art/fact-mock-photo.webp")}
                   alt=""
                   fill
                   priority

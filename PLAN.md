@@ -321,6 +321,15 @@ Nov 2026: data collection + website. Dec 2026: reels + blogs. Jan 2027: completi
 
 ## Status
 
+**2026-12-26 (session 3n): the first real incidents, loaded as drafts.**
+- 27 of the 30 tracker rows are in `incidents` as drafts (`ref` = `BD-2026-…`), with 65 source links; the 3 rejected rows were skipped. Nothing real is published yet. The 108 samples are still what the public sees.
+- Text was rewritten for publication: no names of accused people, no place below district, month instead of day. The sheet's lat/lng and upazila columns were not stored. The import was a one-off run from outside the repo, because the sheet names people and this repo is public.
+- `20261226120000_incident_facts.sql`: `ref`, `categories`, `fatalities`, `injured`, `arrested`. Null means not established, not zero. All but `ref` are editable in the incident form.
+- **Every incident page rendered `sampleBody`, Jobair's byline and a sample photo**, whatever the row held, and `isSample` was hard-coded true. Real rows now show only their own facts, linked sources and a desk byline.
+- A row with no district fell back to Dhaka on the map. It is now left off, and the editor refuses to publish without a district.
+- The home page and map no longer need a harmony story or a sample to exist. Checked with a local build serving only the 9 publishable rows.
+- **To launch:** review the drafts; publish; set the 108 samples to draft at the same moment. `BD-2026-028` has no district, and 028, 029 and 030 have only Google News links as sources.
+
 **2026-12-20 (session 3m): invite links died before anyone could use them.**
 - Every invited member was told their link had expired, including links they had never opened. Cause: `/admin/reset/confirm` spent the single-use credential on `GET`, and WhatsApp fetches a URL to build its preview card. Proven against production — a fetch with a WhatsApp user agent landed on `/admin/reset`, and the very next fetch of the same link landed on `/admin/reset?link=expired`.
 - `GET` is now a page that does nothing but hold the credential in a hidden field; `POST /admin/reset/confirm/go` spends it, answering 303 so a refresh cannot re-post a spent credential. Verified live: WhatsApp-UA fetch returns 200 and the token survives, the following POST returns 303 to `/admin/reset` with a session cookie set.

@@ -7,10 +7,23 @@ import { TAGS } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { applyLead } from "@/lib/admin/lead";
 import { incidentSection } from "@/lib/admin/sections";
+import { CATEGORIES } from "@/lib/incident-categories";
 
 export type SaveState = { error?: string; ok?: boolean };
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+/** The site a source lives on, shown under its title. */
+function publisherOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+/** A count box: blank means not established, which is not the same as zero. */
+const count = (f: FormData, k: string) => (/^\d{1,6}$/.test(str(f, k)) ? Number(str(f, k)) : null);
 
 /** Repeater rows arrive as source_kind[], source_title_bn[] … in document order. */
 function readSources(f: FormData) {
@@ -24,6 +37,7 @@ function readSources(f: FormData) {
       title_bn: (bn[i] ?? "").trim(),
       title_en: (en[i] ?? "").trim(),
       url: (urls[i] ?? "").trim() || null,
+      publisher: publisherOf((urls[i] ?? "").trim()),
       sort: i,
     }))
     .filter((s) => s.title_bn || s.title_en);
@@ -40,6 +54,8 @@ export async function saveIncident(_prev: SaveState, form: FormData): Promise<Sa
   if (!title_bn) return { error: "বাংলা শিরোনাম দিন।" };
 
   const status = str(form, "status") === "published" ? "published" : "draft";
+  // The map has nowhere to pin a row without one.
+  if (status === "published" && !str(form, "district_code")) return { error: "প্রকাশের আগে জেলা বাছুন।" };
   const month = str(form, "occurred_month"); // YYYY-MM — district + month precision only
   if (!/^\d{4}-\d{2}$/.test(month)) return { error: "মাস সঠিক নয় (YYYY-MM)।" };
 
@@ -54,6 +70,10 @@ export async function saveIncident(_prev: SaveState, form: FormData): Promise<Sa
     date_precision: "month" as const,
     verification: str(form, "verification") || "awaiting",
     kind: str(form, "kind") === "harmony" ? "harmony" : "incident",
+    categories: form.getAll("categories").map(String).filter((c) => c in CATEGORIES),
+    fatalities: count(form, "fatalities"),
+    injured: count(form, "injured"),
+    arrested: count(form, "arrested"),
     cover_image: str(form, "cover_image") || null,
     is_sample: form.get("is_sample") === "on",
     status,

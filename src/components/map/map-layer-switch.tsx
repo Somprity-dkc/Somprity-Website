@@ -38,7 +38,7 @@ export function MapLayerSwitch({
         summary_bn: s.summary_bn,
         summary_en: s.summary_en,
         sources: [{ kind: "news", title_bn: s.kind_bn, title_en: s.kind_en }],
-        isSample: true,
+        isSample: s.isSample,
       })),
     [stories],
   );
@@ -60,7 +60,8 @@ export function MapLayerSwitch({
   return (
     <div>
       {/* top layer switcher: Incidents <-> Harmony Stories */}
-      <div className="mb-5 flex flex-wrap items-center gap-3">
+      {/* with no harmony story published there is nothing to switch to */}
+      <div className={stories.length ? "mb-5 flex flex-wrap items-center gap-3" : "hidden"}>
         <div role="tablist" aria-label={bn ? "মানচিত্রের স্তর" : "Map layer"} className="inline-flex rounded-full border border-rule bg-sheet p-1 shadow-sm">
           <button
             type="button"

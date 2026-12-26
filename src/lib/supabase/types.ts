@@ -53,6 +53,13 @@ export type IncidentRow = {
   verification: Verification;
   kind: "incident" | "harmony";
   is_sample: boolean;
+  /** Row id in the incident tracker sheet; null for anything written here. */
+  ref: string | null;
+  categories: string[];
+  /** Null means not established, which is not the same as zero. */
+  fatalities: number | null;
+  injured: number | null;
+  arrested: number | null;
   cover_image: string | null;
   status: Status;
   published_at: string | null;

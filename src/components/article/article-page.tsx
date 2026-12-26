@@ -12,13 +12,14 @@ export type ArticleMeta = {
   standfirst: string;
   author: string;
   role: string;
-  portrait: string;
+  portrait?: string;
   date: string;
-  minutes: number;
-  hero: string;
-  heroCaption: string;
+  minutes?: number;
+  /** Left out when there is no picture that belongs to the piece. */
+  hero?: string;
+  heroCaption?: string;
   tags: string[];
-  sources: { title: string; publisher: string }[];
+  sources: { title: string; publisher: string; url?: string }[];
   related?: { title: string; verdict: string; verdictClass: string };
 };
 
@@ -50,13 +51,16 @@ export function ArticlePage({
         <p className="mt-4 text-[1.15rem] leading-[1.6] text-navy-soft">{meta.standfirst}</p>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-y border-rule py-3">
-          <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-sheet-2">
-            <Image src={meta.portrait} alt="" fill sizes="40px" className="object-cover" />
-          </span>
+          {meta.portrait && (
+            <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-sheet-2">
+              <Image src={meta.portrait} alt="" fill sizes="40px" className="object-cover" />
+            </span>
+          )}
           <span className="text-[0.92rem] text-navy-soft">
             <b className="font-medium text-navy">{meta.author}</b> · {meta.role}
             <br />
-            {meta.date} · {nf.format(meta.minutes)} {d.front.minutes}
+            {meta.date}
+            {meta.minutes ? ` · ${nf.format(meta.minutes)} ${d.front.minutes}` : null}
           </span>
           <span className="ml-auto flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 border border-rule px-2.5 py-1 text-[0.82rem] text-navy-soft">
@@ -70,12 +74,14 @@ export function ArticlePage({
       </header>
 
       {/* ---- hero figure, full content width ---- */}
-      <figure className="mt-8">
-        <div className="relative aspect-[21/9] overflow-hidden bg-sheet-2">
-          <Image src={meta.hero} alt="" fill priority sizes="100vw" className="object-cover" />
-        </div>
-        <figcaption className="mt-2 text-[0.82rem] text-navy-soft">{meta.heroCaption}</figcaption>
-      </figure>
+      {meta.hero && (
+        <figure className="mt-8">
+          <div className="relative aspect-[21/9] overflow-hidden bg-sheet-2">
+            <Image src={meta.hero} alt="" fill priority sizes="100vw" className="object-cover" />
+          </div>
+          {meta.heroCaption && <figcaption className="mt-2 text-[0.82rem] text-navy-soft">{meta.heroCaption}</figcaption>}
+        </figure>
+      )}
 
       {/* ---- body grid ---- */}
       <div className="mt-10 grid grid-cols-4 gap-4 sm:grid-cols-12 lg:grid-cols-24">
@@ -152,9 +158,15 @@ export function ArticlePage({
           <section className="mt-4 border border-rule p-4">
             <h2 className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-navy-soft">{d.article.sources}</h2>
             <ol className="mt-2 grid gap-2 text-[0.92rem] leading-[1.5]">
-              {meta.sources.map((s) => (
-                <li key={s.title}>
-                  <span className="text-navy">{s.title}</span>
+              {meta.sources.map((s, i) => (
+                <li key={`${i}-${s.title}`}>
+                  {s.url ? (
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-navy underline decoration-teal/50 hover:text-teal">
+                      {s.title}
+                    </a>
+                  ) : (
+                    <span className="text-navy">{s.title}</span>
+                  )}
                   <span className="block text-navy-soft">{s.publisher}</span>
                 </li>
               ))}

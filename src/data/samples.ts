@@ -4,7 +4,7 @@
 export type Verification = "awaiting" | "verified" | "false" | "misleading";
 
 export type SourceKind = "news" | "social" | "archive" | "interview" | "official" | "reverse";
-export type Source = { kind: SourceKind; title_bn: string; title_en: string; url?: string };
+export type Source = { kind: SourceKind; title_bn: string; title_en: string; url?: string; publisher?: string };
 
 // Sample source titles per kind. Real sources (with URLs) come from the admin in Phase 4.
 const SAMPLE_SOURCE: Record<SourceKind, [string, string]> = {
@@ -28,7 +28,13 @@ export type Incident = {
   summary_bn: string;
   summary_en: string;
   sources: Source[];
-  isSample: true;
+  cover?: string;
+  categories?: string[];
+  /** Undefined means not established, which is not the same as zero. */
+  fatalities?: number;
+  injured?: number;
+  arrested?: number;
+  isSample: boolean;
 };
 
 const baseIncidents: Incident[] = [
@@ -192,7 +198,7 @@ export type HarmonyStory = {
   summary_en: string;
   kind_bn: string;
   kind_en: string;
-  isSample: true;
+  isSample: boolean;
 };
 
 export const harmonyStories: HarmonyStory[] = [
